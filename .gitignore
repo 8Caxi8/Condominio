@@ -1,0 +1,20 @@
+# Dados reais do condomínio (nomes, valores) – nunca vão para o GitHub
+movimentos.csv
+*.csv
+!movimentos.exemplo.csv
+recibos/
+relatorios/
+*.pdf
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
