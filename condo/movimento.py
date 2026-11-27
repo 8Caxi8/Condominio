@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from .tipo import Tipo
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
+from .errors import ManagerError
 
 
 @dataclass
@@ -41,3 +42,8 @@ class Movimento:
             "valor": str(self.valor),
             "descricao": self.descricao,
         }
+
+    def __str__(self) -> str:
+        return (f"{self.data}  {self.tipo.value:<12} {self.ref:<8} "
+                f"{self.fracao:<1} {self.pessoa:<8} {self.valor:>8.2f}€  "
+                f"{self.descricao:<1}")

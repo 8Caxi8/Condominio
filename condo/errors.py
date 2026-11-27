@@ -1,0 +1,2 @@
+class ManagerError(Exception):
+    pass

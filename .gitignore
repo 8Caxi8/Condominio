@@ -6,6 +6,12 @@ recibos/
 relatorios/
 *.pdf
 
+# Bases de dados (nomes, contactos, movimentos)
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
 # Python
 __pycache__/
 *.py[cod]
@@ -13,6 +19,8 @@ __pycache__/
 .venv/
 venv/
 .env
+.mypy_cache/
+.ruff_cache/
 
 # Editores e sistema
 .vscode/

@@ -1,7 +1,11 @@
 import csv
-from decimal import Decimal
+from decimal import Decimal, ROUND_UP
 from pathlib import Path
 from .movimento import Movimento
+from .errors import ManagerError
+from .tipo import Tipo
+from datetime import date
+import sys
 
 
 CAMPOS = ["data", "tipo", "ref", "cobre", "fracao", "pessoa", "valor",
@@ -10,19 +14,29 @@ CENT = Decimal("0.01")
 ZERO = Decimal("0")
 
 
-class ManagerError(Exception):
-    pass
-
-
 class Manager:
     FRACOES = ["A", "B", "C", "D"]
 
     def __init__(self, path: Path):
-        if not path.exists():
-            raise ManagerError(f"{path} não existe!")
         self.mov_path = path
+        if not self.mov_path.exists() or self.mov_path.stat().st_size == 0:
+            self._criar_se_nao_existir()
         self.import_data()
         self.setup_saldos()
+
+    # ---------- check up ----------
+    def _criar_se_nao_existir(self):
+        print(f"Aviso: {self.mov_path} não existe (ou estava vazio); ",
+              "foi criado um ficheiro novo", file=sys.stderr)
+
+        try:
+            self.mov_path.parent.mkdir(parents=True, exist_ok=True)
+            with open(self.mov_path, "w", encoding="utf-8", newline="") as f:
+                csv.DictWriter(f, fieldnames=CAMPOS).writeheader()
+
+        except OSError as e:
+            raise ManagerError(
+                f"não foi possível criar {self.mov_path}: {e}") from e
 
     # ---------- leitura e escrita ----------
 
@@ -39,12 +53,14 @@ class Manager:
         except OSError as e:
             raise ManagerError(f"erro a ler {self.mov_path}: {e}") from e
 
-    def _gravar(self, novos: list[Movimento]):
+    def _gravar(self, novos: list[Movimento]) -> list[Movimento]:
         with open(self.mov_path, "a", encoding="utf-8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=CAMPOS)
             writer.writerows(m.to_row() for m in novos)
         self.movements.extend(novos)
         self.setup_saldos()
+
+        return novos
 
     # ---------- saldos ----------
 
@@ -84,8 +100,29 @@ class Manager:
         self.cada_credor[pessoa] = self.cada_credor.get(pessoa, ZERO) + valor
 
     def ja_cobrado(self, ref: str) -> bool:
-        return any(m.tipo in (Tipo.COBRANCA, Tipo.COMPENSACAO)
-                   and ref in m.cobre for m in self.movements)
+        return self.cobranca_de(ref) is not None
+
+    def cobranca_de(self, ref: str) -> str | None:
+        for m in self.movements:
+            if m.tipo == Tipo.COBRANCA and ref in m.cobre:
+                return m.ref
+
+        return None
+
+    def _estado_adiantamento(self, ref: str) -> str:
+        cob = self.cobranca_de(ref)
+        if cob is None:
+            return "por cobrar"
+
+        falta = self.em_aberto_cobranca(cob)
+        if falta <= 0:
+            return f"{cob} (paga)"
+        return f"{cob} (faltam {falta:.2f} €)"
+
+    def refs_por_cobrar(self) -> list[Movimento]:
+        """Adiantamentos que ainda não têm cobrança"""
+        return [m for m in self.adiantamentos.values()
+                if not self.ja_cobrado(m.ref)]
 
     def em_aberto_cobranca(self, cob_ref: str) -> Decimal:
         """Quanto falta as frações pagarem de uma cobrança."""
@@ -106,25 +143,27 @@ class Manager:
     # ---------- operações ----------
 
     def criar_adiantamento(self, pessoa: str, fracao: str, valor: Decimal,
-                           descricao: str, data: str | None = None) -> str:
+                           descricao: str, data: str | None = None) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
         ref = self._proxima_ref("ADI")
-        self._gravar([Movimento(data or date.today().isoformat(),
-                                Tipo.ADIANTAMENTO, ref, fracao, pessoa,
-                                valor, descricao)])
-        return ref
+        return self._gravar([Movimento(data or date.today().isoformat(),
+                            Tipo.ADIANTAMENTO, ref, fracao, pessoa,
+                            valor, descricao)])
 
     def criar_cobranca(self, refs: list[str], valor: Decimal | None = None,
-                       data: str | None = None) -> str:
+                       data: str | None = None) -> list[Movimento]:
         if not refs:
-            raise ManagerError("indique pelo menos uma referência")
+            raise ManagerError("indique pelo menos uma referência. \n"
+                               + self._texto_refs_disponiveis())
         adiants = []
         for r in refs:
             if r not in self.adiantamentos:
-                raise ManagerError(f"ref {r} não existe!")
+                raise ManagerError(f"ref '{r}' não existe!\n"
+                                   + self._texto_refs_disponiveis())
             if self.ja_cobrado(r):
-                raise ManagerError(f"ref {r} já tem cobrança!")
+                raise ManagerError(f"ref '{r}' já tem cobrança!\n"
+                                   + self._texto_refs_disponiveis())
             adiants.append(self.adiantamentos[r])
 
         pessoas = {a.pessoa for a in adiants}
@@ -152,23 +191,27 @@ class Manager:
                 data, Tipo.COMPENSACAO if credor else Tipo.COBRANCA,
                 cob_ref, f, pessoa if credor else "", parte, descricao,
                 cobre=list(refs)))
-        self._gravar(novos)
-        return cob_ref
+        return self._gravar(novos)
 
-    def registar_pagamento(self, fracao: str, cob_ref: str, valor: Decimal,
-                           recebido_por: str = "", data: str | None = None):
+    def registar_pagamento(self,
+                           fracao: str,
+                           cob_ref: str,
+                           valor: Decimal,
+                           recebido_por: str = "",
+                           data: str | None = None
+                           ) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
         if not any(m.ref == cob_ref and m.tipo == Tipo.COBRANCA
                    and m.fracao == fracao for m in self.movements):
             raise ManagerError(f"a fração {fracao} não tem a cobrança "
                                f"{cob_ref}")
-        self._gravar([Movimento(data or date.today().isoformat(),
-                                Tipo.PAGAMENTO, cob_ref, fracao,
-                                recebido_por, valor, "Pagamento")])
+        return self._gravar([Movimento(data or date.today().isoformat(),
+                            Tipo.PAGAMENTO, cob_ref, fracao,
+                            recebido_por, valor, "Pagamento")])
 
     def reembolsar(self, pessoa: str, valor: Decimal,
-                   data: str | None = None):
+                   data: str | None = None) -> list[Movimento]:
         self._validar_valor(valor)
         if valor > self.caixa:
             raise ManagerError(f"caixa insuficiente ({self.caixa})")
@@ -176,9 +219,9 @@ class Manager:
             raise ManagerError(f"o condomínio só deve "
                                f"{self.cada_credor.get(pessoa, ZERO)} "
                                f"a {pessoa}")
-        self._gravar([Movimento(data or date.today().isoformat(),
-                                Tipo.REEMBOLSO, self._proxima_ref("REE"),
-                                "", pessoa, valor, "Reembolso")])
+        return self._gravar([Movimento(data or date.today().isoformat(),
+                            Tipo.REEMBOLSO, self._proxima_ref("REE"),
+                            "", pessoa, valor, "Reembolso")])
 
     # ---------- auxiliares ----------
 
@@ -196,10 +239,17 @@ class Manager:
         if valor <= ZERO:
             raise ManagerError("o valor tem de ser positivo")
 
+    def _texto_refs_disponiveis(self) -> str:
+        livres = self.refs_por_cobrar()
+        if not livres:
+            return "Não há adiantamentos por cobrar"
+        linhas = [f"   {m.ref}  {m.pessoa:<10} {m.valor:>8} €  {m.descricao}"
+                  for m in livres]
+        return "Referencias disponíveis:\n" + "\n".join(linhas)
+
     def print_table(self):
         for m in self.movements:
-            print(f"{m.data}  {m.tipo.value:<12} {m.ref:<8} {m.fracao:<1} "
-                  f"{m.pessoa:<8} {m.valor:>8}  {m.descricao}")
+            print(m)
 
     def print_status(self):
         print(f"Caixa: {self.caixa} €")
@@ -210,3 +260,8 @@ class Manager:
                 print(f"O condomínio deve a {p}: {v} €")
             elif v < 0:
                 print(f"{p} tem {-v} € do condomínio (entregar à caixa)")
+        if self.adiantamentos:
+            print("\nAdiantamentos:")
+            for m in self.adiantamentos.values():
+                print(f"  {m.ref:<8} {m.pessoa:<10} {m.valor:>8.2f}€  "
+                      f"{m.descricao:<38} {self._estado_adiantamento(m.ref)}")
