@@ -11,6 +11,7 @@ relatorios/
 *.sqlite
 *.sqlite3
 *.db-journal
+db/*.sql
 
 # Python
 __pycache__/

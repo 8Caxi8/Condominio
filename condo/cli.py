@@ -21,8 +21,13 @@ def build_parser() -> argparse.ArgumentParser:
                    metavar="CAMINHO",
                    help=f"ficheiro de movimentos (padrão: {FICHEIRO_PADRAO})")
     sub = p.add_subparsers(dest="cmd", title="comandos")
-    p.add_argument("--data", help="data do movimento AAAA-MM-DD (padrão: hoje)")
 
+    p.add_argument("--db", type=Path, default=Path("db/fracoes.db"),
+                   metavar="CAMINHO",
+                   help="base de dados (padrão: db/fracoes.db)")
+
+    p.add_argument("--data",
+                   help="data do movimento AAAA-MM-DD (padrão: hoje)")
     sub.add_parser("status", help="saldos, devedores e credores")
     sub.add_parser("tabela", help="lista todos os movimentos")
 

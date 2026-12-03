@@ -7,6 +7,7 @@ import sys
 from .cli import build_parser
 from .manager import Manager
 from .errors import ManagerError
+from .db import Database
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -18,8 +19,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
+    db = Database(args.db)
     try:
-        man = Manager(args.ficheiro)
+        man = Manager(args.ficheiro, db)
         if args.cmd == "status":
             man.print_status()
         elif args.cmd == "tabela":
@@ -39,6 +41,8 @@ def main(argv: list[str] | None = None) -> int:
     except ManagerError as e:
         print(f"Erro: {e}", file=sys.stderr)
         return 1
+    finally:
+        db.close()
     return 0
 
 

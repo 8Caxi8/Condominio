@@ -4,6 +4,7 @@ from pathlib import Path
 from .movimento import Movimento
 from .errors import ManagerError
 from .tipo import Tipo
+from .db import Database
 from datetime import date
 import sys
 
@@ -17,7 +18,8 @@ ZERO = Decimal("0")
 class Manager:
     FRACOES = ["A", "B", "C", "D"]
 
-    def __init__(self, path: Path):
+    def __init__(self, path: Path, db: Database):
+        self.db = db
         self.mov_path = path
         if not self.mov_path.exists() or self.mov_path.stat().st_size == 0:
             self._criar_se_nao_existir()
@@ -37,6 +39,12 @@ class Manager:
         except OSError as e:
             raise ManagerError(
                 f"não foi possível criar {self.mov_path}: {e}") from e
+
+    def _validar_pessoa(self, username: str):
+        if self.db.pessoa(username) is None:
+            validos = ", ".join(self.db.usernames()) or "nenhum"
+            raise ManagerError(f"pessoa '{username}' não existe. "
+                               f"Usernames válidos: {validos}")
 
     # ---------- leitura e escrita ----------
 
@@ -146,6 +154,7 @@ class Manager:
                            descricao: str, data: str | None = None) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
+        self._validar_pessoa(pessoa)
         ref = self._proxima_ref("ADI")
         return self._gravar([Movimento(data or date.today().isoformat(),
                             Tipo.ADIANTAMENTO, ref, fracao, pessoa,
@@ -202,6 +211,7 @@ class Manager:
                            ) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
+        self._validar_pessoa(recebido_por)
         if not any(m.ref == cob_ref and m.tipo == Tipo.COBRANCA
                    and m.fracao == fracao for m in self.movements):
             raise ManagerError(f"a fração {fracao} não tem a cobrança "
@@ -213,6 +223,7 @@ class Manager:
     def reembolsar(self, pessoa: str, valor: Decimal,
                    data: str | None = None) -> list[Movimento]:
         self._validar_valor(valor)
+        self._validar_pessoa(pessoa)
         if valor > self.caixa:
             raise ManagerError(f"caixa insuficiente ({self.caixa})")
         if valor > self.cada_credor.get(pessoa, ZERO):
