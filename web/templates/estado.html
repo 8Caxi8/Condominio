@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titulo %}Estado – Condomínio N16{% endblock %}
+
+{% block conteudo %}
+  <h2>Caixa</h2>
+  <p>{{ "%.2f"|format(estado.caixa) }} €</p>
+
+  <h2>Frações com valores em dívida</h2>
+  {% if estado.devedores %}
+    <ul>
+    {% for fracao, valor in estado.devedores.items() %}
+      <li>Fração {{ fracao }}: {{ "%.2f"|format(valor) }} €</li>
+    {% endfor %}
+    </ul>
+  {% else %}
+    <p>Nenhuma fração em dívida.</p>
+  {% endif %}
+{% endblock %}

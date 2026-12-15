@@ -43,7 +43,11 @@ def main(argv: list[str] | None = None) -> int:
                                            args.recebido_por, data=args.data)
             mostrar_resumo(novos, man.status())
         elif args.cmd == "reembolso":
-            novos = man.reembolsar(args.pessoa, args.valor, data=args.data)
+            novos = man.reembolsar(args.refs, args.pessoa,
+                                   args.valor, args.data)
+            mostrar_resumo(novos, man.status())
+        elif args.cmd == "quota":
+            novos = man.criar_quota(args.mes, args.valor, data=args.data)
             mostrar_resumo(novos, man.status())
     except ManagerError as e:
         print(f"Erro: {e}", file=sys.stderr)

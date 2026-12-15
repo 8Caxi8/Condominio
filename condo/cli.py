@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pg = sub.add_parser("pagamento", help="uma fração pagou")
     pg.add_argument("fracao", choices=["A", "B", "C", "D"])
-    pg.add_argument("cobranca", help="ex.: COB-001")
+    pg.add_argument("cobranca", help="ex.: COB-001, QUO-2026-01")
     pg.add_argument("valor", type=_decimal)
     pg.add_argument("--recebido-por", default="",
                     help="se o dinheiro foi para uma "
@@ -52,6 +52,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     r = sub.add_parser("reembolso", help="a caixa devolve a quem adiantou")
     r.add_argument("pessoa")
+    r.add_argument("refs", nargs="+", help="ex.: ADI-001 ADI-002")
     r.add_argument("valor", type=_decimal)
+
+    q = sub.add_parser("quota", help="criação da quota mensal")
+    q.add_argument("mes", help="AAAA-MM")
+    q.add_argument("--valor", type=_decimal, default=Decimal("20"))
 
     return p
