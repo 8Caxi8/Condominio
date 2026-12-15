@@ -8,6 +8,7 @@ from .cli import build_parser
 from .manager import Manager
 from .errors import ManagerError
 from .db import Database
+from .vista import mostrar_movimentos, mostrar_status, mostrar_resumo
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -19,30 +20,37 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    db = Database(args.db)
+    db = None
     try:
+        db = Database(args.db)
         man = Manager(args.ficheiro, db)
         if args.cmd == "status":
-            man.print_status()
+            mostrar_status(man.status())
         elif args.cmd == "tabela":
-            man.print_table()
+            mostrar_movimentos(man.movements)
         elif args.cmd == "adiantamento":
-            print(man.criar_adiantamento(args.pessoa, args.fracao,
-                                         args.valor, args.descricao,
-                                         data=args.data))
+            novos = man.criar_adiantamento(args.pessoa, args.fracao,
+                                           args.valor, args.descricao,
+                                           data=args.data)
+            mostrar_resumo(novos, man.status())
         elif args.cmd == "cobranca":
-            print(man.criar_cobranca(args.refs, args.valor,
-                                     data=args.data))
+            novos = man.criar_cobranca(args.refs, args.valor,
+                                       data=args.data)
+            mostrar_resumo(novos, man.status())
         elif args.cmd == "pagamento":
-            man.registar_pagamento(args.fracao, args.cobranca, args.valor,
-                                   args.recebido_por, data=args.data)
+            novos = man.registar_pagamento(args.fracao, args.cobranca,
+                                           args.valor,
+                                           args.recebido_por, data=args.data)
+            mostrar_resumo(novos, man.status())
         elif args.cmd == "reembolso":
-            man.reembolsar(args.pessoa, args.valor, data=args.data)
+            novos = man.reembolsar(args.pessoa, args.valor, data=args.data)
+            mostrar_resumo(novos, man.status())
     except ManagerError as e:
         print(f"Erro: {e}", file=sys.stderr)
         return 1
     finally:
-        db.close()
+        if db:
+            db.close()
     return 0
 
 
