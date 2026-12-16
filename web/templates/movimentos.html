@@ -7,32 +7,30 @@
 	<caption>Movimentos</caption>
 	<thead>
 		<tr>
-			<th scope="col">Registo</th>
 			<th scope="col">Data</th>
 			<th scope="col">Tipo</th>
 			<th scope="col">Referência</th>
 			<th scope="col">Fração</th>
+			<th scope="col">Pessoa</th>
 			<th scope="col">Valor</th>
 			<th scope="col">Descrição</th>
+			<th scope="col">Registo</th>
 		</tr>
 	</thead>
 	<tbody>
 		{% for m in movimentos %}
 			<tr>
-				<td scope="row">{{ m.registado }}</td>
-				<td>{{ m.data }}</td>
-				<td>{{ m.tipo.value.capitalize() }}</td>
+				<th scope="row">{{ m.data }}</th>
+				<td>{{ m.tipo.rotulo }}</td>
 				<td>{{ m.ref }}</td>
-				<td>{{ m.fracao }}
-					{% if m.pessoa%}
-						({{ m.pessoa }})
-					{% endif %}
-				</td>
+				<td>{{ m.fracao }}</td>
+				<td>{{ m.pessoa }}</td>
 				<td>{{ "%.2f"|format(m.valor) }} €</td>
 				<td>{{ m.descricao }}</td>
+				<td>{{ m.registado.replace("T", " ") }}</td>
 			</tr>
 		{% else %}
-  			<tr><td colspan="7">Ainda não há movimentos.</td></tr>
+  			<tr><td colspan="8">Ainda não há movimentos.</td></tr>
 		{% endfor %}
 	</tbody>
 </table>
