@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block titulo %}Movimentos – Condomínio N16{% endblock %}
+
+{% block conteudo %}
+<table>
+	<caption>Movimentos</caption>
+	<thead>
+		<tr>
+			<th scope="col">Registo</th>
+			<th scope="col">Data</th>
+			<th scope="col">Tipo</th>
+			<th scope="col">Referência</th>
+			<th scope="col">Fração</th>
+			<th scope="col">Valor</th>
+			<th scope="col">Descrição</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for m in movimentos %}
+			<tr>
+				<td scope="row">{{ m.registado }}</td>
+				<td>{{ m.data }}</td>
+				<td>{{ m.tipo.value.capitalize() }}</td>
+				<td>{{ m.ref }}</td>
+				<td>{{ m.fracao }}
+					{% if m.pessoa%}
+						({{ m.pessoa }})
+					{% endif %}
+				</td>
+				<td>{{ "%.2f"|format(m.valor) }} €</td>
+				<td>{{ m.descricao }}</td>
+			</tr>
+		{% else %}
+  			<tr><td colspan="7">Ainda não há movimentos.</td></tr>
+		{% endfor %}
+	</tbody>
+</table>
+{% endblock %}

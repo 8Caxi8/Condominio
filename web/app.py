@@ -24,3 +24,13 @@ def estado():
         return render_template("estado.html", estado=man.status())
     finally:
         db.close()
+
+
+@app.route("/movimentos")
+def movimentos():
+    db = Database(app.config["DB"])
+    try:
+        man = Manager(app.config["FICHEIRO"], db)
+        return render_template("movimentos.html", movimentos=man.movements)
+    finally:
+        db.close()

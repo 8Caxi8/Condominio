@@ -10,10 +10,44 @@
   {% if estado.devedores %}
     <ul>
     {% for fracao, valor in estado.devedores.items() %}
-      <li>Fração {{ fracao }}: {{ "%.2f"|format(valor) }} €</li>
+      <li>
+		<details>
+			<summary>
+				Fração {{ fracao }}: {{ "%.2f"|format(valor) }} €
+			</summary>
+			<ul>
+				{% for cobranca, dividas in estado.em_aberto.items() %}
+				  {% if fracao in dividas %}
+				    <li>{{ cobranca }}: {{ "%.2f"|format(dividas[fracao]) }} €</li>
+				  {% endif %}
+				{% endfor %}
+			</ul>
+		</details>
+	  </li>
     {% endfor %}
     </ul>
   {% else %}
     <p>Nenhuma fração em dívida.</p>
+  {% endif %}
+  <h2>Detalhes de dívidas</h2>
+  {% if estado.em_aberto %}
+  <ul>
+	{% for cobranca, dividas in estado.em_aberto.items() %}
+	<li>
+		{% if cobranca.startswith("COB") %}
+			Cobrança {{ cobranca }}:
+		{% else %}
+			Quota {{ cobranca }}:
+		{% endif %}
+		<ul>
+			{% for fracao, valor in dividas.items() %}
+			<li>
+				Fração {{ fracao }}: {{ "%.2f"|format(valor) }} €
+			</li>
+			{% endfor %}
+		</ul>
+	</li>
+	{% endfor %}
+  </ul>
   {% endif %}
 {% endblock %}
