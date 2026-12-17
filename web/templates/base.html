@@ -8,33 +8,41 @@
 </head>
 <body>
   <header>
-	<a class="marca" href="{{ url_for('inicio') }}">
-		<span class="marca-nome">Condomínio N.º16</span>
-		<span class="marca-rua">Rua Bairro de Nova Brasília</span>
-	</a>
-	<nav>
-		<ul>
-			<li><a href="{{ url_for('inicio') }}">Início</a></li>
-            {% if session.pessoa_id %}
-              <li><a href="{{ url_for('minha_fracao') }}">A Minha Fração</a></li>
-			{% endif %}
-            {% if session.papel == "admin" %}
-			  <li><a href="{{ url_for('estado') }}">Estado</a></li>
-			  <li><a href="{{ url_for('movimentos') }}">Movimentos</a></li>
-			{% endif %}
-		</ul>
-	</nav>
-	<div class="utilizador">
-	  {% if session.pessoa_id %}
-	    <p>Olá, {{ session.nome_curto }}</p>
-		<details>
-		  <summary>{{ session.initials }}</summary>
-          <a href="{{ url_for('logout') }}">Sair</a>
-		</details>
+    <a class="marca" href="{{ url_for('inicio') }}">
+      <span class="marca-nome">Condomínio N.º 16</span>
+      <span class="marca-rua">Rua Bairro de Nova Brasília</span>
+    </a>
+    <nav class="menu">
+      <ul>
+        <li><a href="{{ url_for('inicio') }}"
+          {% if request.endpoint == 'inicio' %}aria-current="page"{% endif %}>Início</a></li>
+        {% if session.pessoa_id %}
+          <li><a href="{{ url_for('minha_fracao') }}"
+            {% if request.endpoint == 'minha_fracao' %}aria-current="page"{% endif %}>A Minha Fração</a></li>
+        {% endif %}
+        {% if session.papel == "admin" %}
+          <li><a href="{{ url_for('estado') }}"
+            {% if request.endpoint == 'estado' %}aria-current="page"{% endif %}>Estado</a></li>
+          <li><a href="{{ url_for('movimentos') }}"
+            {% if request.endpoint == 'movimentos' %}aria-current="page"{% endif %}>Movimentos</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    <div class="utilizador">
+      {% if session.pessoa_id %}
+        <button class="avatar" popovertarget="menu-conta"
+                aria-label="Menu da conta">{{ session.initials }}</button>
+
+        <div id="menu-conta" class="menu-conta" popover>
+          <p>Olá, {{ session.nome_curto }}!</p>
+          <ul>
+            <li><a href="{{ url_for('logout') }}">Sair</a></li>
+          </ul>
+        </div>
       {% else %}
         <a href="{{ url_for('login') }}">Entrar</a>
       {% endif %}
-	</div>
+    </div>
   </header>
   <main>
     {% block conteudo %}{% endblock %}

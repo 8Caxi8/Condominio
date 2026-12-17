@@ -1,16 +1,182 @@
-body {
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
-  color: #222;
-  max-width: 60rem;
-  margin: 0 auto;
-  padding: 1rem;
+:root {
+  --verde-escuro: #134a31;
+  --verde-noite:  #0c2e1f;
+  --salvia: #8da58a;
+  --creme: #f8e0aa;
+  --dourado: #b08d57;
 }
 
-nav ul {
-  list-style: none;
-  padding: 0;
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-Light.woff2") format("woff2");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/Inter-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.5;
+  background: var(--salvia);
+}
+
+header {
   display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
+  align-items: stretch;            /* children take the full height */
+  justify-content: space-between;
+  min-height: 4.5rem;              /* the header's height */
+  padding: 0 2rem;                 /* only horizontal: no vertical padding */
+  background: var(--verde-escuro);
+  color: white;
+  transition: background-color 0.3s ease;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+header:has(.menu:hover) {
+  background: var(--verde-noite);
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+.marca-nome {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.marca-rua {
+  font-size: 0.85rem;
+  opacity: 0.8;
+  letter-spacing: 0.07em;
+}
+
+.menu,
+.menu ul,
+.menu li {
+  display: flex;
+  letter-spacing: 0.02em;
+  font-weight: 300;
+}
+
+.menu li + li::before {
+  content: "";
+  align-self: center;
+  width: 1px;
+  height: 2rem;
+  background: linear-gradient(to bottom,
+                              transparent,
+                              rgb(255 255 255 / 0.4),
+                              transparent);
+}
+
+.menu li:hover::before,
+.menu li:hover + li::before {
+  opacity: 0;
+}
+
+.menu ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;                          /* rectangles stuck together */
+}
+
+.menu a:hover,
+.menu a:focus-visible {
+  background: rgb(255 255 255 / 0.15);
+}
+
+.menu a {
+  display: flex;
+  align-items: center;             /* text centred vertically in the column */
+  padding: 0 1.25rem;              /* only horizontal */
+  color: inherit;
+  text-decoration: none;
+  position: relative;
+}
+
+.menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--dourado);
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+.menu a:hover::after,
+.menu a:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.menu a[aria-current="page"] {
+  box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.4);
+}
+
+.avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: none;
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+  background: var(--salvia);
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-conta {
+  inset: auto;
+  top: 4rem;
+  right: 2rem;
+  margin: 0;
+  min-width: 8rem;
+  padding: 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: var(--creme);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
+}
+
+.menu-conta ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.utilizador {
+  display: flex;
+  align-items: center;
+}
+
+.utilizador a {
+  color: inherit;
+  text-decoration: none;
 }

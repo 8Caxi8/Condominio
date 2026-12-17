@@ -78,7 +78,7 @@ class Database:
             SELECT p.id, p.username, p.nome_curto,
             p.nome_comp, c.papel, c.password_hash
             FROM contas AS c
-            JOIN pessoas as p ON p.id = c.pessoa_id
+            JOIN pessoas AS p ON p.id = c.pessoa_id
             WHERE c.login = ? OR p.email = ?
             """, (login, login)
         )
@@ -87,3 +87,13 @@ class Database:
            not check_password_hash(row["password_hash"], password)):
             return None
         return row
+
+    def andares(self) -> dict[str, str]:
+        cur = self.con.execute(
+            """
+            SELECT letra, andar
+            FROM fracoes
+            ORDER BY letra
+            """
+        )
+        return {row["letra"]: row["andar"] for row in cur}
