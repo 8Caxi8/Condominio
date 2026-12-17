@@ -10,8 +10,13 @@
     <h1>Condomínio N16</h1>
 	<nav>
 		<ul>
+			{% if session.pessoa_id %}
+			  <li>Olá, {{ session.nome_curto }}</li>
+			  <li><a href="{{ url_for('logout') }}">Sair</a></li>
+			{% else %}
+			  <li><a href="{{ url_for('login') }}">Entrar</a></li>
+			{% endif %}
 			<li><a href="{{ url_for('inicio') }}">Início</a></li>
-			<li><a href="{{ url_for('login') }}">Entrar</a></li>
 			<li><a href="{{ url_for('estado') }}">Estado</a></li>
 			<li><a href="{{ url_for('movimentos') }}">Movimentos</a></li>
 		</ul>

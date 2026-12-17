@@ -1,14 +1,16 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, session, redirect, url_for
 from pathlib import Path
 from condo.db import Database
 from condo.manager import Manager
-from condo.errors import ManagerError
+import os
 
 
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
 app = Flask(__name__)
-app.config["FICHEIRO"] = RAIZ / "db" / "movimentos.csv"
-app.config["DB"] = RAIZ / "db" / "fracoes.db"
+app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
+                                             RAIZ / "db" / "movimentos.csv"))
+app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
+app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
 
 
 @app.route("/")
@@ -19,8 +21,24 @@ def inicio():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        username = request.form["username"]
-        return f"Recebi o utilizador {username}"
+        db = Database(app.config["DB"])
+        try:
+            row = db.verificar_login(request.form["login"],
+                                     request.form["password"])
+            if row is None:
+                return render_template("login.html",
+                                       erro="Login ou "
+                                       "palavra-passe incorretos",
+                                       login=request.form["login"])
+            session.clear()
+            session["pessoa_id"] = row["id"]
+            session["username"] = row["username"]
+            session["nome_curto"] = row["nome_curto"]
+            session["papel"] = row["papel"]
+            return redirect(url_for("estado"))
+        finally:
+            db.close()
+
     return render_template("login.html")
 
 
@@ -42,3 +60,9 @@ def movimentos():
         return render_template("movimentos.html", movimentos=man.movements)
     finally:
         db.close()
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("inicio"))

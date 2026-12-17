@@ -5,10 +5,16 @@
 {% block conteudo %}
   <h2>Entrar</h2>
   <form method="post">
+	{% if erro %}
+		<div>
+		  <p role="alert">{{ erro }}</p>
+		</div>
+	{% endif %}
 	<div>
-		<label for="username">Utilizador</label>
-		<input id="username" name="username" type="text"
-			   autocomplete="username" required>
+		<label for="login">Email ou Utilizador</label>
+		<input id="login" name="login" type="text"
+			   autocomplete="username" required
+			   value="{{ login or '' }}">
 	</div>
 	<div>
 		<label for="password">Palavra-passe</label>
