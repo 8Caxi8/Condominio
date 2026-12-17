@@ -25,6 +25,7 @@ CREATE TABLE IF NOT EXISTS pessoa_fracao (
 
 CREATE TABLE IF NOT EXISTS contas (
 	pessoa_id 		INTEGER PRIMARY KEY REFERENCES pessoas(id),
+	login			TEXT NOT NULL UNIQUE COLLATE NOCASE,
 	password_hash 	TEXT NOT NULL,
 	papel			TEXT NOT NULL DEFAULT 'condomino'
 					CHECK (papel IN ('condomino', 'admin')),

@@ -1,10 +1,12 @@
 import sqlite3
+import re
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 from .errors import ManagerError
 
 
 SCHEMA = Path(__file__).parent / "schema.sql"
+PASS_PATTERN = r"(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@$#%^&*()_+\-]).{8,}"
 
 
 class Database:
@@ -47,6 +49,17 @@ class Database:
         )
         return [linha["fracao"] for linha in cur]
 
-    def criar_conta(self, username: str, password: str,
-                    papel: str = "condomino") -> None:
+    def criar_conta(self, pessoa_id: int, login: str,
+                    password: str, papel: str = "condomino") -> None:
+        if not re.fullmatch(r"[a-zA-Z0-9._-]{3,30}", login):
+            raise ManagerError("login error.")
+        if not re.fullmatch(PASS_PATTERN, password):
+            raise ManagerError("password error.")
+
         h = generate_password_hash(password)
+        cur = self.con.cursor()
+        cur.execute(
+            """
+            """
+        )
+
