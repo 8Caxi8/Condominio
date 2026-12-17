@@ -3,10 +3,10 @@ import re
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 from .errors import ManagerError
+from datetime import datetime
 
 
 SCHEMA = Path(__file__).parent / "schema.sql"
-PASS_PATTERN = r"(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@$#%^&*()_+\-]).{8,}"
 
 
 class Database:
@@ -52,14 +52,37 @@ class Database:
     def criar_conta(self, pessoa_id: int, login: str,
                     password: str, papel: str = "condomino") -> None:
         if not re.fullmatch(r"[a-zA-Z0-9._-]{3,30}", login):
-            raise ManagerError("login error.")
-        if not re.fullmatch(PASS_PATTERN, password):
-            raise ManagerError("password error.")
+            raise ManagerError("O login deve ter 3 a 30 caracteres: "
+                               "letras, números, '.' '_' ou '-'")
+        if len(password) < 10:
+            raise ManagerError("A palavra-passe deve ter "
+                               "pelo menos 10 caracteres")
 
         h = generate_password_hash(password)
-        cur = self.con.cursor()
-        cur.execute(
-            """
-            """
-        )
+        now = datetime.now().isoformat(timespec="seconds")
+        try:
+            self.con.execute(
+                """
+                INSERT INTO contas
+                (pessoa_id, login, password_hash, papel, criada)
+                VALUES (?, ?, ?, ?, ?)
+                """, (pessoa_id, login, h, papel, now)
+            )
+            self.con.commit()
+        except sqlite3.IntegrityError as e:
+            raise ManagerError(f"Erro ao criar o utilizador: {e}") from e
 
+    def verificar_login(self, login: str, password: str) -> sqlite3.Row | None:
+        cur = self.con.execute(
+            """
+            SELECT p.id, p.username, p.nome_curto, c.papel, c.password_hash
+            FROM contas AS c
+            JOIN pessoas as p ON p.id = c.pessoa_id
+            WHERE c.login = ? OR p.email = ?
+            """, (login, login)
+        )
+        row = cur.fetchone()
+        if (row is None or
+           not check_password_hash(row["password_hash"], password)):
+            return None
+        return row
