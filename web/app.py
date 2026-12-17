@@ -55,6 +55,8 @@ def login():
             session["pessoa_id"] = row["id"]
             session["username"] = row["username"]
             session["nome_curto"] = row["nome_curto"]
+            initials_list = str(row["nome_comp"]).split(" ")
+            session["initials"] = initials_list[0][0] + initials_list[-1][0]
             session["papel"] = row["papel"]
             return redirect(url_for("inicio"))
         finally:

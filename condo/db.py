@@ -75,7 +75,8 @@ class Database:
     def verificar_login(self, login: str, password: str) -> sqlite3.Row | None:
         cur = self.con.execute(
             """
-            SELECT p.id, p.username, p.nome_curto, c.papel, c.password_hash
+            SELECT p.id, p.username, p.nome_curto,
+            p.nome_comp, c.papel, c.password_hash
             FROM contas AS c
             JOIN pessoas as p ON p.id = c.pessoa_id
             WHERE c.login = ? OR p.email = ?
