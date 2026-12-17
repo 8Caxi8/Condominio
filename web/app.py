@@ -1,8 +1,10 @@
-from flask import Flask, render_template, request, session, redirect, url_for
+from flask import (Flask, render_template,
+                   request, session, redirect, url_for, abort)
 from pathlib import Path
 from condo.db import Database
 from condo.manager import Manager
 import os
+from functools import wraps
 
 
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
@@ -11,6 +13,24 @@ app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
                                              RAIZ / "db" / "movimentos.csv"))
 app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
 app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
+
+
+def login_obrigatorio(f):
+    @wraps(f)
+    def nova(*args, **kwargs):
+        if "pessoa_id" not in session:
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return nova
+
+
+def admin_obrigatorio(f):
+    @wraps(f)
+    def nova(*args, **kwargs):
+        if session.get("papel") != "admin":
+            abort(403)
+        return f(*args, **kwargs)
+    return nova
 
 
 @app.route("/")
@@ -35,7 +55,7 @@ def login():
             session["username"] = row["username"]
             session["nome_curto"] = row["nome_curto"]
             session["papel"] = row["papel"]
-            return redirect(url_for("estado"))
+            return redirect(url_for("inicio"))
         finally:
             db.close()
 
@@ -43,6 +63,8 @@ def login():
 
 
 @app.route("/estado")
+@login_obrigatorio
+@admin_obrigatorio
 def estado():
     db = Database(app.config["DB"])
     try:
@@ -53,6 +75,8 @@ def estado():
 
 
 @app.route("/movimentos")
+@login_obrigatorio
+@admin_obrigatorio
 def movimentos():
     db = Database(app.config["DB"])
     try:

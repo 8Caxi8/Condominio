@@ -17,8 +17,10 @@
 			  <li><a href="{{ url_for('login') }}">Entrar</a></li>
 			{% endif %}
 			<li><a href="{{ url_for('inicio') }}">Início</a></li>
-			<li><a href="{{ url_for('estado') }}">Estado</a></li>
-			<li><a href="{{ url_for('movimentos') }}">Movimentos</a></li>
+			{% if session.papel == "admin" %}
+			  <li><a href="{{ url_for('estado') }}">Estado</a></li>
+			  <li><a href="{{ url_for('movimentos') }}">Movimentos</a></li>
+			{% endif %}
 		</ul>
 	</nav>
   </header>
