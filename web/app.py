@@ -1,6 +1,7 @@
 from flask import (Flask, render_template,
                    request, session, redirect, url_for, abort)
 from pathlib import Path
+from decimal import Decimal
 from condo.db import Database
 from condo.manager import Manager
 import os
@@ -82,6 +83,27 @@ def movimentos():
     try:
         man = Manager(app.config["FICHEIRO"], db)
         return render_template("movimentos.html", movimentos=man.movements)
+    finally:
+        db.close()
+
+
+@app.route("/minha-fracao")
+@login_obrigatorio
+def minha_fracao():
+    db = Database(app.config["DB"])
+    try:
+        man = Manager(app.config["FICHEIRO"], db)
+        fracoes = db.fracoes_de(session["username"])
+        detalhes = {}
+        dividas = {}
+        for f in fracoes:
+            detalhes[f] = man.em_aberto_por_fracao[f]
+            dividas[f] = sum(detalhes[f].values(), Decimal("0"))
+        return render_template("minha_fracao.html",
+                               detalhes=detalhes,
+                               fracoes=fracoes,
+                               dividas=dividas,
+                               caixa=man.caixa)
     finally:
         db.close()
 

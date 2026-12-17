@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}A Minha Fração – Condomínio N16{% endblock %}
+
+{% block conteudo %}
+  <h2>Caixa</h2>
+  <p>{{ "%.2f"|format(caixa) }} €</p>
+
+  {% for f in fracoes %}
+    <section>
+      <h2>Fração {{ f }}</h2>
+	  {% if dividas[f] > 0 %}
+	    <p>Em dívida: {{ "%.2f"|format(dividas[f]) }} €</p>
+	    <details>
+	      <summary>Ver detalhe</summary>
+	      <ul>
+	        {% for ref, valor in detalhes[f].items() %}
+	        <li>{{ ref }}: {{ "%.2f"|format(valor) }} €</li>
+	        {% endfor %}
+	      </ul>
+	    </details>
+	  {% else %}
+	    <p>Não há valores em dívida.</p>
+	  {% endif %}
+	</section>
+  {% endfor %}
+{% endblock %}

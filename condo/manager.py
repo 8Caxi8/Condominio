@@ -95,6 +95,7 @@ class Manager:
         self.liquidados: dict[str, str] = {}
         # cobrança/quota -> fração -> quanto falta pagar
         self.em_aberto: dict[str, dict[str, Decimal]] = {}
+        self.em_aberto_por_fracao: dict[str, dict[str, Decimal]] = {}
 
         for m in self.movements:
             if m.tipo == Tipo.DESPESA:
@@ -126,6 +127,11 @@ class Manager:
             ref: {f: v for f, v in fracoes.items() if v > 0}
             for ref, fracoes in self.em_aberto.items()
             if any(v > 0 for v in fracoes.values())
+        }
+        self.em_aberto_por_fracao = {
+            f: {ref: v[f] for ref, v in self.em_aberto.items()
+                if f in v}
+            for f in self.FRACOES
         }
 
     def _credor(self, pessoa: str, valor: Decimal) -> None:
