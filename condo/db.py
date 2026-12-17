@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-
+from werkzeug.security import generate_password_hash, check_password_hash
 from .errors import ManagerError
 
 
@@ -46,3 +46,7 @@ class Database:
             """, (username,)
         )
         return [linha["fracao"] for linha in cur]
+
+    def criar_conta(self, username: str, password: str,
+                    papel: str = "condomino") -> None:
+        h = generate_password_hash(password)

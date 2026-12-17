@@ -22,3 +22,11 @@ CREATE TABLE IF NOT EXISTS pessoa_fracao (
     desde       TEXT,
 	PRIMARY KEY (pessoa_id, fracao)
 );
+
+CREATE TABLE IF NOT EXISTS contas (
+	pessoa_id 		INTEGER PRIMARY KEY REFERENCES pessoas(id),
+	password_hash 	TEXT NOT NULL,
+	papel			TEXT NOT NULL DEFAULT 'condomino'
+					CHECK (papel IN ('condomino', 'admin')),
+	criada			TEXT NOT NULL
+);

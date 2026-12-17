@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block titulo %}Login - Condomínio N16{% endblock %}
+
+{% block conteudo %}
+  <h2>Entrar</h2>
+  <form method="post">
+	<div>
+		<label for="username">Utilizador</label>
+		<input id="username" name="username" type="text"
+			   autocomplete="username" required>
+	</div>
+	<div>
+		<label for="password">Palavra-passe</label>
+		<input id="password" name="password" type="password"
+			   autocomplete="current-password" required>
+	</div>
+	<div>
+		<button type="submit">Entrar</button>
+	</div>
+  </form>
+{% endblock %}

@@ -1,4 +1,4 @@
-from flask import Flask, render_template
+from flask import Flask, render_template, request
 from pathlib import Path
 from condo.db import Database
 from condo.manager import Manager
@@ -14,6 +14,14 @@ app.config["DB"] = RAIZ / "db" / "fracoes.db"
 @app.route("/")
 def inicio():
     return render_template("inicio.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form["username"]
+        return f"Recebi o utilizador {username}"
+    return render_template("login.html")
 
 
 @app.route("/estado")
