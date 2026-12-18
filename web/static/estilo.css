@@ -4,10 +4,10 @@
   --salvia: #8da58a;
   --creme: #f8e0aa;
   --dourado: #b08d57;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  --fundo: #f3efe6;     /* page background */
+  --cartao: #ffffff;    /* cards */
+  --texto: #2b2b2b;
+  --suave: #6b6b6b;     /* secondary text */
 }
 
 @font-face {
@@ -33,7 +33,8 @@ body {
   margin: 0;
   font-family: "Inter", system-ui, sans-serif;
   line-height: 1.5;
-  background: var(--salvia);
+  background: var(--fundo);
+  color: var(--texto);
 }
 
 header {
@@ -45,9 +46,6 @@ header {
   background: var(--verde-escuro);
   color: white;
   transition: background-color 0.3s ease;
-  position: sticky;
-  top: 0;
-  z-index: 10;
 }
 
 header:has(.menu:hover) {
@@ -73,12 +71,15 @@ header:has(.menu:hover) {
   letter-spacing: 0.07em;
 }
 
+.menu {
+  letter-spacing: 0.02em;
+  font-weight: 300;
+}
+
 .menu,
 .menu ul,
 .menu li {
   display: flex;
-  letter-spacing: 0.02em;
-  font-weight: 300;
 }
 
 .menu li + li::before {
@@ -137,6 +138,7 @@ header:has(.menu:hover) {
 
 .menu a[aria-current="page"] {
   box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.15);
 }
 
 .avatar {
@@ -152,24 +154,89 @@ header:has(.menu:hover) {
   cursor: pointer;
 }
 
-.menu-conta {
-  inset: auto;
-  top: 4rem;
-  right: 2rem;
+.painel {
   margin: 0;
-  min-width: 8rem;
   padding: 1rem;
   border: none;
   border-radius: 0.75rem;
   background: var(--creme);
+  color: #2b2b2b;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.15);
 }
 
-.menu-conta ul {
+.painel button {
+  all: unset;
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+}
+
+.painel button:hover,
+.painel button:focus-visible {
+  background: rgb(0 0 0 / 0.06);
+}
+
+.painel button[aria-current="true"] {
+  font-weight: 600;
+}
+
+.painel ul {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
+.menu-conta  {
+  inset: auto;
+  top: 5rem;
+  right: 2rem;
+}
+
+.lista-fracoes {
+  inset: auto;
+  top: 7.5rem;
+  left: 2rem;
+}
+
+.faixa {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 2rem;
+  background: var(--fundo);
+  border-bottom: 1px solid #d8d0bf;
+  font-size: 0.9rem;
+}
+
+.faixa > button:last-child {
+  margin-left: auto;              /* "Paguei" pushed to the right */
+}
+
+.fracao-atual {
+  all: unset;                     /* no button look at all */
+  cursor: pointer;
+}
+
+.fracao-atual:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.fracao-atual:focus-visible {
+  outline: 2px solid var(--dourado);
+  outline-offset: 2px;
+}
+
+.estado {
+  padding: 0.1rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.em-divida { background: #faeeda; color: #633806; }
+.em-dia    { background: #eaf3de; color: #27500a; }
 
 .utilizador {
   display: flex;
@@ -179,4 +246,74 @@ header:has(.menu:hover) {
 .utilizador a {
   color: inherit;
   text-decoration: none;
+}
+
+main {
+  max-width: 60rem;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+main section {
+  background: var(--cartao);
+  border-top: 3px solid var(--dourado);
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px rgb(0 0 0 / 0.06);
+  padding: 1.5rem 2rem;
+  margin-bottom: 1.5rem;
+}
+
+main section h2 {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--suave);
+}
+
+main details {
+  background: var(--fundo);
+  padding: 0 1.25rem;
+  font-size: 0.85rem;
+  letter-spacing: 0.07em;
+  font-weight: 300;
+  cursor: pointer;
+}
+
+main summary {
+  list-style: none;
+}
+main summary::-webkit-details-marker {
+  display: none;               /* Safari uses a different mechanism */
+}
+
+main summary::after {
+  content: " +";
+}
+main details[open] summary::after {
+  content: " −";
+}
+
+.valor {
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: var(--verde-escuro);
+  margin: 0;
+}
+
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1.5rem;
+}
+
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

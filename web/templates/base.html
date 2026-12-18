@@ -7,43 +7,80 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
 </head>
 <body>
-  <header>
-    <a class="marca" href="{{ url_for('inicio') }}">
-      <span class="marca-nome">Condomínio N.º 16</span>
-      <span class="marca-rua">Rua Bairro de Nova Brasília</span>
-    </a>
-    <nav class="menu">
-      <ul>
-        <li><a href="{{ url_for('inicio') }}"
-          {% if request.endpoint == 'inicio' %}aria-current="page"{% endif %}>Início</a></li>
+  <div class="topo">
+    <header>
+      <a class="marca" href="{{ url_for('inicio') }}">
+        <span class="marca-nome">Condomínio N.º 16</span>
+        <span class="marca-rua">Rua Bairro de Nova Brasília</span>
+      </a>
+      <nav class="menu">
+        <ul>
+          <li><a href="{{ url_for('inicio') }}"
+            {% if request.endpoint == 'inicio' %}aria-current="page"{% endif %}>Início</a></li>
+          {% if session.pessoa_id %}
+            <li><a href="{{ url_for('minha_fracao') }}"
+              {% if request.endpoint == 'minha_fracao' %}aria-current="page"{% endif %}>A Minha Fração</a></li>
+          {% endif %}
+          {% if session.papel == "admin" %}
+            <li><a href="{{ url_for('estado') }}"
+              {% if request.endpoint == 'estado' %}aria-current="page"{% endif %}>Estado</a></li>
+            <li><a href="{{ url_for('movimentos') }}"
+              {% if request.endpoint == 'movimentos' %}aria-current="page"{% endif %}>Movimentos</a></li>
+          {% endif %}
+        </ul>
+      </nav>
+      <div class="utilizador">
         {% if session.pessoa_id %}
-          <li><a href="{{ url_for('minha_fracao') }}"
-            {% if request.endpoint == 'minha_fracao' %}aria-current="page"{% endif %}>A Minha Fração</a></li>
-        {% endif %}
-        {% if session.papel == "admin" %}
-          <li><a href="{{ url_for('estado') }}"
-            {% if request.endpoint == 'estado' %}aria-current="page"{% endif %}>Estado</a></li>
-          <li><a href="{{ url_for('movimentos') }}"
-            {% if request.endpoint == 'movimentos' %}aria-current="page"{% endif %}>Movimentos</a></li>
-        {% endif %}
-      </ul>
-    </nav>
-    <div class="utilizador">
-      {% if session.pessoa_id %}
-        <button class="avatar" popovertarget="menu-conta"
-                aria-label="Menu da conta">{{ session.initials }}</button>
+          <button class="avatar" popovertarget="menu-conta"
+                  aria-label="Menu da conta">{{ session.initials }}</button>
 
-        <div id="menu-conta" class="menu-conta" popover>
-          <p>Olá, {{ session.nome_curto }}!</p>
-          <ul>
-            <li><a href="{{ url_for('logout') }}">Sair</a></li>
-          </ul>
-        </div>
-      {% else %}
-        <a href="{{ url_for('login') }}">Entrar</a>
-      {% endif %}
-    </div>
-  </header>
+          <div id="menu-conta" class=" painel menu-conta" popover>
+            <p>Olá, {{ session.nome_curto }}!</p>
+            <ul>
+              <li><a href="{{ url_for('logout') }}">Sair</a></li>
+            </ul>
+          </div>
+        {% else %}
+          <a href="{{ url_for('login') }}">Entrar</a>
+        {% endif %}
+      </div>
+    </header>
+    {% if minhas %}
+      <div class="faixa">
+        {% set m = ativa %}
+
+        {% if minhas|length > 1 %}
+          <button type="button" class="fracao-atual" popovertarget="lista-fracoes">
+            Fração {{ m.fracao }} · {{ m.andar }}
+          </button>
+          <div id="lista-fracoes" class="painel lista-fracoes" popover>
+            <form method="post" action="{{ url_for('mudar_fracao') }}">
+              <ul>
+                {% for o in minhas %}
+                  <li>
+                    <button type="submit" name="fracao" value="{{ o.fracao }}"
+                            {% if o.fracao == ativa.fracao %}aria-current="true"{% endif %}>
+                      Fração {{ o.fracao }} · {{ o.andar }}: {{ "%.2f"|format(o.divida) }} €
+                    </button>
+                  </li>
+                {% endfor %}
+              </ul>
+            </form>
+          </div>
+        {% else %}
+          <span>Fração {{ m.fracao }} · {{ m.andar }}</span>
+        {% endif %}
+
+        {% if m.divida > 0 %}
+          <span class="estado em-divida">{{ "%.2f"|format(m.divida) }} € em dívida</span>
+        {% else %}
+          <span class="estado em-dia">Em dia</span>
+        {% endif %}
+
+        <button type="button">Paguei</button>
+      </div>
+    {% endif %}
+  </div>
   <main>
     {% block conteudo %}{% endblock %}
   </main>

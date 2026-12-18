@@ -47,7 +47,25 @@ def admin_obrigatorio(f):
 def dados_comuns():
     db = Database(app.config["DB"])
     try:
-        return {"andares": db.andares()}
+        andares = db.andares()
+        dados = {"andares": andares}
+
+        if "username" in session:
+            man = Manager(app.config["FICHEIRO"], db)
+            dados["minhas"] = [
+                {"fracao": f,
+                 "andar": andares[f],
+                 "divida": sum(man.em_aberto_por_fracao[f].values(),
+                               Decimal("0"))}
+                for f in db.fracoes_de(session["username"])
+            ]
+            if dados["minhas"]:
+                ativa = session.get("fracao_ativa")
+                dados["ativa"] = next(
+                    (m for m in dados["minhas"] if m["fracao"] == ativa),
+                    dados["minhas"][0]
+                )
+        return dados
     finally:
         db.close()
 
@@ -125,6 +143,22 @@ def minha_fracao():
                                caixa=man.caixa)
     finally:
         db.close()
+
+
+@app.post("/fracao-ativa")
+@login_obrigatorio
+def mudar_fracao():
+    fracao = request.form.get("fracao", "")
+    db = Database(app.config["DB"])
+    try:
+        if fracao not in db.fracoes_de(session["username"]):
+            abort(403)
+
+    finally:
+        db.close()
+
+    session["fracao_ativa"] = fracao
+    return redirect(url_for("inicio"))
 
 
 @app.route("/logout")
