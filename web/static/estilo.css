@@ -183,7 +183,7 @@ header:has(.menu:hover) {
 }
 
 .painel ul {
-  list-style: none;
+  elist-style: none;
   margin: 0;
   padding: 0;
 }

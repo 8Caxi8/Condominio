@@ -3,9 +3,10 @@ from flask import (Flask, render_template,
 from pathlib import Path
 from decimal import Decimal
 from condo.db import Database
-from condo.manager import Manager
+from condo.manager import Manager, ManagerError
 import os
 from functools import wraps
+import sys
 
 
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
@@ -13,7 +14,11 @@ app = Flask(__name__)
 app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
                                              RAIZ / "db" / "movimentos.csv"))
 app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
-app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
+try:
+    app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
+except KeyError:
+    print("Faltou criar o segredo 'CONDO_SECRET_KEY'")
+    sys.exit(1)
 
 
 def iniciais(nome: str) -> str:
