@@ -34,10 +34,14 @@
           <button class="avatar" popovertarget="menu-conta"
                   aria-label="Menu da conta">{{ session.initials }}</button>
 
-          <div id="menu-conta" class=" painel menu-conta" popover>
+          <div id="menu-conta" class="painel menu-conta" popover>
             <p>Olá, {{ session.nome_curto }}!</p>
             <ul>
-              <li><a href="{{ url_for('logout') }}">Sair</a></li>
+              <li>
+                <form method="post" action="{{ url_for('logout') }}">
+                  <button type="submit">Sair</button>
+                </form>
+              </li>
             </ul>
           </div>
         {% else %}

@@ -183,7 +183,7 @@ header:has(.menu:hover) {
 }
 
 .painel ul {
-  elist-style: none;
+  list-style: none;
   margin: 0;
   padding: 0;
 }
@@ -302,10 +302,33 @@ main details[open] summary::after {
   margin: 0;
 }
 
+.item-valor {
+  color: var(--texto);
+  font-weight: 600;
+}
+
 .cartoes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 1.5rem;
+}
+
+.cartoes ul {
+  list-style: none;
+  margin: 0.75rem 0 0;
+  padding: 0;
+}
+
+.cartoes li {
+  color: var(--suave);
+  font-size: 0.85rem;
+  padding: 0.2rem 0;
+}
+
+.nota {
+  color: var(--suave);
+  font-size: 0.85rem;
+  padding: 0.2rem 0;
 }
 
 .topo {

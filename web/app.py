@@ -17,7 +17,7 @@ app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
 try:
     app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
 except KeyError:
-    print("Faltou criar o segredo 'CONDO_SECRET_KEY'")
+    print("Faltou criar o segredo 'CONDO_SECRET_KEY'", file=sys.stderr)
     sys.exit(1)
 
 
@@ -57,11 +57,18 @@ def dados_comuns():
 
         if "username" in session:
             man = Manager(app.config["FICHEIRO"], db)
+            dados["caixa"] = man.caixa
+            dados["reserva"] = man.fundo_reserva
             dados["minhas"] = [
                 {"fracao": f,
                  "andar": andares[f],
                  "divida": sum(man.em_aberto_por_fracao[f].values(),
-                               Decimal("0"))}
+                               Decimal("0")),
+                 "detalhe": [{
+                     "ref": ref,
+                     "valor": valor,
+                     "descricao": man.descricoes.get(ref, "")}
+                     for ref, valor in man.em_aberto_por_fracao[f].items()]}
                 for f in db.fracoes_de(session["username"])
             ]
             if dados["minhas"]:
@@ -166,7 +173,7 @@ def mudar_fracao():
     return redirect(url_for("inicio"))
 
 
-@app.route("/logout")
+@app.post("/logout")
 def logout():
     session.clear()
     return redirect(url_for("inicio"))

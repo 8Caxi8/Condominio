@@ -3,5 +3,26 @@
 {% block titulo %}Condomínio N16{% endblock %}
 
 {% block conteudo %}
-  <p>Inicio</p>
+  {% if ativa %}
+    <div class="cartoes">
+      <section>
+        <h2>O que falta pagar</h2>
+        <p class="valor">{{ "%.2f"|format(ativa.divida) }} €</p>
+        <ul>
+          {% for d in ativa.detalhe %}
+            <li><span class="item-valor">{{ "%.2f"|format(d.valor) }} €</span> · {{ d.descricao }}</li>
+          {% else %}
+            <li>Nada em dívida.</li>
+          {% endfor %}
+        </ul>
+      </section>
+      <section>
+        <h2>Caixa do condomínio</h2>
+        <p class="valor">{{ "%.2f"|format(caixa) }} €</p>
+        <p class="nota">dos quais fundo de reserva <span class="item-valor">{{ "%.2f"|format(reserva) }} €</span></p>
+      </section>
+    </div>
+  {% else %}
+    …welcome, and the "Entrar" link…
+  {% endif %}
 {% endblock %}

@@ -17,6 +17,7 @@ ZERO = Decimal("0")
 
 class Manager:
     FRACOES = ["A", "B", "C", "D"]
+    FUNDO_PERC = Decimal("0.1")
 
     def __init__(self, path: Path, db: Database):
         self.db = db
@@ -88,6 +89,7 @@ class Manager:
                      < 0 = a pessoa tem dinheiro do condomínio
                      (ex.: cêntimos do arredondamento)."""
         self.caixa = ZERO
+        self.fundo_reserva = ZERO
         self.cada_fracao = {f: ZERO for f in self.FRACOES}
         self.cada_credor: dict[str, Decimal] = {}
         self.adiantamentos: dict[str, Movimento] = {}
@@ -96,6 +98,7 @@ class Manager:
         # cobrança/quota -> fração -> quanto falta pagar
         self.em_aberto: dict[str, dict[str, Decimal]] = {}
         self.em_aberto_por_fracao: dict[str, dict[str, Decimal]] = {}
+        self.descricoes: dict[str, str] = {}
 
         for m in self.movements:
             if m.tipo == Tipo.DESPESA:
@@ -107,12 +110,16 @@ class Manager:
                 self.cada_fracao[m.fracao] -= m.valor
                 self._liquidar(m)
                 self._em_aberto(m.ref, m.fracao, m.valor)
+                self.descricoes.setdefault(m.ref, m.descricao)
             elif m.tipo == Tipo.COMPENSACAO:
                 # a fração de quem adiantou "paga" descontando no crédito
                 self._credor(m.pessoa, -m.valor)
             elif m.tipo == Tipo.PAGAMENTO:
                 self.cada_fracao[m.fracao] += m.valor
                 self._em_aberto(m.ref, m.fracao, -m.valor)
+                if m.ref.startswith("QUO-"):
+                    self.fundo_reserva += (
+                        self.FUNDO_PERC * m.valor).quantize(CENT)
                 if m.pessoa:   # dinheiro recebido por uma pessoa
                     self._credor(m.pessoa, -m.valor)
                 else:          # dinheiro entrou na caixa
@@ -368,6 +375,7 @@ class Manager:
     def status(self) -> dict:
         return {
             "caixa": self.caixa,
+            "reserva": self.fundo_reserva,
             "devedores": self.devedores(),
             "credores": dict(self.cada_credor),
             "por_liquidar": self.refs_por_cobrar(),
