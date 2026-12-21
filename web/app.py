@@ -7,8 +7,10 @@ from condo.manager import Manager, ManagerError
 import os
 from functools import wraps
 import sys
+from datetime import date
 
-
+MESES = ["jan", "fev", "mar", "abr", "mai", "jun",
+         "jul", "ago", "set", "out", "nov", "dez"]
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
 app = Flask(__name__)
 app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
@@ -64,6 +66,7 @@ def dados_comuns():
                  "andar": andares[f],
                  "divida": sum(man.em_aberto_por_fracao[f].values(),
                                Decimal("0")),
+                 "movimentos": man.movimentos_da_fracao(f)[:5],
                  "detalhe": [{
                      "ref": ref,
                      "valor": valor,
@@ -177,3 +180,9 @@ def mudar_fracao():
 def logout():
     session.clear()
     return redirect(url_for("inicio"))
+
+
+@app.template_filter("data_curta")
+def data_curta(texto: str) -> str:
+    d = date.fromisoformat(texto)
+    return f"{d.day} {MESES[d.month - 1]}"

@@ -186,6 +186,12 @@ class Manager:
                 if r.startswith(prefixo + "-"))
         return f"{prefixo}-{n + 1:03d}"
 
+    def movimentos_da_fracao(self, fracao: str) -> list[Movimento]:
+        movimentos = [
+            m for m in self.movements if m.fracao == fracao
+        ]
+        return sorted(movimentos, key=lambda m: m.data, reverse=True)
+
     # ---------- operações ----------
 
     def criar_adiantamento(self, pessoa: str, fracao: str, valor: Decimal,

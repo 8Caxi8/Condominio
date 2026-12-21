@@ -1,5 +1,6 @@
 :root {
   --verde-escuro: #134a31;
+  --vermelho-escuro: #4a1913;
   --verde-noite:  #0c2e1f;
   --salvia: #8da58a;
   --creme: #f8e0aa;
@@ -235,8 +236,8 @@ header:has(.menu:hover) {
   font-size: 0.8rem;
 }
 
-.em-divida { background: #faeeda; color: #633806; }
-.em-dia    { background: #eaf3de; color: #27500a; }
+.estado.em-divida { background: #faeeda; color: #633806; }
+.estado.em-dia    { background: #eaf3de; color: #27500a; }
 
 .utilizador {
   display: flex;
@@ -260,7 +261,6 @@ main section {
   border-radius: 1rem;
   box-shadow: 0 4px 20px rgb(0 0 0 / 0.06);
   padding: 1.5rem 2rem;
-  margin-bottom: 1.5rem;
 }
 
 main section h2 {
@@ -302,6 +302,14 @@ main details[open] summary::after {
   margin: 0;
 }
 
+.valor.em-dia {
+  color: var(--verde-escuro);
+}
+
+.valor.em-divida {
+  color: var(--vermelho-escuro);
+}
+
 .item-valor {
   color: var(--texto);
   font-weight: 600;
@@ -325,10 +333,20 @@ main details[open] summary::after {
   padding: 0.2rem 0;
 }
 
+.linha {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
 .nota {
   color: var(--suave);
   font-size: 0.85rem;
   padding: 0.2rem 0;
+}
+
+.pequena {
+  font-size: 0.75rem;
 }
 
 .topo {

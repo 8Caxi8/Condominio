@@ -7,7 +7,7 @@
     <div class="cartoes">
       <section>
         <h2>O que falta pagar</h2>
-        <p class="valor">{{ "%.2f"|format(ativa.divida) }} €</p>
+        <p class="valor {{ 'em-divida' if ativa.divida > 0 else 'em-dia' }}">{{ "%.2f"|format(ativa.divida) }} €</p>
         <ul>
           {% for d in ativa.detalhe %}
             <li><span class="item-valor">{{ "%.2f"|format(d.valor) }} €</span> · {{ d.descricao }}</li>
@@ -21,8 +21,26 @@
         <p class="valor">{{ "%.2f"|format(caixa) }} €</p>
         <p class="nota">dos quais fundo de reserva <span class="item-valor">{{ "%.2f"|format(reserva) }} €</span></p>
       </section>
+      <section>
+        <h2>Últimos movimentos da fração</h2>
+        <ul>
+          {% for mov in ativa.movimentos %}
+            <li>
+              <div class="linha">
+                <span>{{ mov.data|data_curta }} · {{ mov.tipo.rotulo }}</span>
+                <span class="item-valor">{{ "%.2f"|format(mov.valor) }} €</span>
+              </div>
+              <span class="nota pequena">{{ mov.descricao }}</span>
+            </li>
+          {% else %}
+            <li>Nenhum movimento registado.</li>
+          {% endfor %}
+        </ul>
+      </section>
     </div>
+  {% elif session.pessoa_id %}
+    <p>Ups.. Ainda não tens nenhuma fração associada!</p>
   {% else %}
-    …welcome, and the "Entrar" link…
+    <p>Bem-vindo!</p>
   {% endif %}
 {% endblock %}
