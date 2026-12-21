@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block titulo %}Convite - Condomínio N16{% endblock %}
+
+{% block conteudo %}
+  <h2>Bem-vindo(a) {{ dados.nome_curto }}!</h2>
+  <p>Escolhe um login e uma palavra-passe para a tua conta:</p>
+  <form method="post">
+    {% if erro %}
+      <div>
+        <p role="alert">{{ erro }}</p>
+      </div>
+    {% endif %}
+    <div>
+      <label for="login">Escolhe um nome de utilizador</label>
+      <input id="login" name="login" type="text"
+           autocomplete="username" required
+           value="{{ login or '' }}" pattern="[a-zA-Z0-9._-]{3,30}"
+           title="3 a 30 caracteres: letras, números, '.', '_' ou '-'">
+    </div>
+    <div>
+      <label for="password">Palavra-passe</label>
+      <input id="password" name="password" type="password"
+           autocomplete="new-password" required minlength="10">
+    </div>
+    <div>
+      <label for="confirmacao">Confirmação da palavra-passe</label>
+      <input id="confirmacao" name="confirmacao" type="password"
+            autocomplete="new-password" required minlength="10">
+    </div>
+    <div>
+      <button type="submit">Criar conta</button>
+    </div>
+  </form>
+{% endblock %}

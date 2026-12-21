@@ -30,6 +30,15 @@
   font-display: swap;
 }
 
+[role="alert"] {
+  margin: 0 0 1rem;
+  padding: 0.6rem 1rem;
+  border-left: 4px solid #a32d2d;
+  border-radius: 0 0.4rem 0.4rem 0;
+  background: #fcebeb;
+  color: #791f1f;
+}
+
 body {
   margin: 0;
   font-family: "Inter", system-ui, sans-serif;
@@ -140,6 +149,21 @@ header:has(.menu:hover) {
 .menu a[aria-current="page"] {
   box-shadow: inset 0 -3px 0 rgb(255 255 255 / 0.4);
   background: rgb(255 255 255 / 0.15);
+}
+
+.botao-entrar {
+  display: inline-block;
+  padding: 0.4rem 1.2rem;
+  border: 1px solid var(--dourado);
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.botao-entrar:hover,
+.botao-entrar:focus-visible {
+  background: var(--dourado);
+  color: white;
 }
 
 .avatar {
@@ -253,6 +277,11 @@ main {
   max-width: 60rem;
   margin: 2rem auto;
   padding: 0 1.5rem;
+}
+
+main a {
+  color: var(--verde-escuro);
+  text-underline-offset: 3px;
 }
 
 main section {

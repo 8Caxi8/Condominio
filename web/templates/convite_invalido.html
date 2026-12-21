@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block titulo %}Convite inválido – Condomínio N16{% endblock %}
+
+{% block conteudo %}
+  <h2>Convite inválido</h2>
+  <p>Este convite já não é válido. Pede um novo ao administrador do condomínio.</p>
+  <a class="botao-entrar" href="{{ url_for('login') }}">Já tenho conta</a>
+{% endblock %}
