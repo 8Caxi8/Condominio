@@ -1,9 +1,11 @@
 import sqlite3
 import re
+import secrets
+import hashlib
 from pathlib import Path
 from werkzeug.security import generate_password_hash, check_password_hash
 from .errors import ManagerError
-from datetime import datetime
+from datetime import datetime, timedelta
 
 
 SCHEMA = Path(__file__).parent / "schema.sql"
@@ -51,6 +53,13 @@ class Database:
 
     def criar_conta(self, pessoa_id: int, login: str,
                     password: str, papel: str = "condomino") -> None:
+        self._validar_conta(login, password)
+
+        with self.con:
+            self._inserir_conta(pessoa_id, login, password, papel)
+
+    @staticmethod
+    def _validar_conta(login: str, password: str) -> None:
         if not re.fullmatch(r"[a-zA-Z0-9._-]{3,30}", login):
             raise ManagerError("O login deve ter 3 a 30 caracteres: "
                                "letras, números, '.' '_' ou '-'")
@@ -58,6 +67,11 @@ class Database:
             raise ManagerError("A palavra-passe deve ter "
                                "pelo menos 10 caracteres")
 
+    def _inserir_conta(self,
+                       pessoa_id: int,
+                       login: str,
+                       password: str,
+                       papel: str) -> None:
         h = generate_password_hash(password)
         now = datetime.now().isoformat(timespec="seconds")
         try:
@@ -68,7 +82,6 @@ class Database:
                 VALUES (?, ?, ?, ?, ?)
                 """, (pessoa_id, login, h, papel, now)
             )
-            self.con.commit()
         except sqlite3.IntegrityError as e:
             raise ManagerError(f"Erro ao criar o utilizador: {e}") from e
 
@@ -87,6 +100,87 @@ class Database:
            not check_password_hash(row["password_hash"], password)):
             return None
         return row
+
+    def criar_convite(self, pessoa_id: int, dias: int = 7) -> str:
+        row = self.con.execute(
+            """
+            SELECT 1 FROM contas WHERE pessoa_id = ?
+            """, (pessoa_id,)
+        ).fetchone()
+        if row is not None:
+            raise ManagerError("Erro ao criar o convite para o "
+                               f"utilizador {pessoa_id}: "
+                               "O utilizador já tem conta!")
+
+        token = secrets.token_urlsafe(32)
+        token_hash = self._hash_token(token)
+
+        agora = datetime.now()
+        criado = agora.isoformat(timespec="seconds")
+        expira = (agora + timedelta(
+            days=dias)).isoformat(timespec="seconds")
+
+        try:
+            with self.con:
+                self.con.execute(
+                    """
+                    UPDATE convites SET expira = ? WHERE pessoa_id = ?
+                    AND usado IS NULL
+                    """,
+                    (criado, pessoa_id)
+                )
+                self.con.execute(
+                    """
+                    INSERT INTO convites
+                    (token_hash, pessoa_id, criado, expira)
+                    VALUES (?, ?, ?, ?)
+                    """, (token_hash, pessoa_id, criado, expira)
+                )
+        except sqlite3.IntegrityError as e:
+            raise ManagerError("Erro ao criar o convite para o "
+                               f"utilizador {pessoa_id}: {e}") from e
+
+        return token
+
+    def ler_convite(self, token: str) -> sqlite3.Row | None:
+        agora = datetime.now().isoformat(timespec="seconds")
+        cur = self.con.execute(
+            """
+            SELECT p.id, p.nome_comp, p.nome_curto, p.email
+            FROM pessoas AS p
+            JOIN convites AS cv ON cv.pessoa_id = p.id
+            WHERE cv.token_hash = ? AND cv.usado IS NULL AND cv.expira > ?
+            """, (self._hash_token(token), agora)
+        )
+
+        return cur.fetchone()
+
+    def aceitar_convite(self, token: str, login: str, password: str) -> int:
+        convite = self.ler_convite(token)
+        if convite is None:
+            raise ManagerError("Convite inválido ou expirado.")
+
+        self._validar_conta(login, password)
+
+        pessoa_id = convite["id"]
+        with self.con:
+            self._inserir_conta(pessoa_id, login, password, "condomino")
+            cur = self.con.execute(
+                """
+                UPDATE convites SET usado = ?
+                WHERE token_hash = ? AND usado IS NULL
+                """, (datetime.now().isoformat(timespec="seconds"),
+                      self._hash_token(token))
+            )
+
+            if cur.rowcount != 1:
+                raise ManagerError("Este convite já foi usado.")
+
+        return pessoa_id
+
+    @staticmethod
+    def _hash_token(token: str) -> str:
+        return hashlib.sha256(token.encode()).hexdigest()
 
     def andares(self) -> dict[str, str]:
         cur = self.con.execute(
