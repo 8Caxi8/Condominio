@@ -1,5 +1,5 @@
 from flask import (Flask, render_template,
-                   request, session, redirect, url_for, abort)
+                   request, session, redirect, url_for, abort, g)
 from pathlib import Path
 from decimal import Decimal
 from condo.db import Database
@@ -50,39 +50,54 @@ def admin_obrigatorio(f):
     return nova
 
 
+def get_db() -> Database:
+    if "db" not in g:
+        g.db = Database(app.config["DB"])
+    return g.db
+
+
+def get_man() -> Manager:
+    if "man" not in g:
+        g.man = Manager(app.config["FICHEIRO"], get_db())
+    return g.man
+
+
+@app.teardown_appcontext
+def fechar_db(exc: BaseException | None) -> None:
+    db = g.pop("db", None)
+    if db is not None:
+        db.close()
+
+
 @app.context_processor
 def dados_comuns():
-    db = Database(app.config["DB"])
-    try:
-        andares = db.andares()
-        dados = {"andares": andares}
-
-        if "username" in session:
-            man = Manager(app.config["FICHEIRO"], db)
-            dados["caixa"] = man.caixa
-            dados["reserva"] = man.fundo_reserva
-            dados["minhas"] = [
-                {"fracao": f,
-                 "andar": andares[f],
-                 "divida": sum(man.em_aberto_por_fracao[f].values(),
-                               Decimal("0")),
-                 "movimentos": man.movimentos_da_fracao(f)[:5],
-                 "detalhe": [{
-                     "ref": ref,
-                     "valor": valor,
-                     "descricao": man.descricoes.get(ref, "")}
-                     for ref, valor in man.em_aberto_por_fracao[f].items()]}
-                for f in db.fracoes_de(session["username"])
-            ]
-            if dados["minhas"]:
-                ativa = session.get("fracao_ativa")
-                dados["ativa"] = next(
-                    (m for m in dados["minhas"] if m["fracao"] == ativa),
-                    dados["minhas"][0]
-                )
-        return dados
-    finally:
-        db.close()
+    db = get_db()
+    andares = db.andares()
+    dados = {"andares": andares}
+    if "username" in session:
+        man = get_man()
+        dados["caixa"] = man.caixa
+        dados["reserva"] = man.fundo_reserva
+        dados["minhas"] = [
+            {"fracao": f,
+             "andar": andares[f],
+             "divida": sum(man.em_aberto_por_fracao[f].values(),
+                           Decimal("0")),
+             "movimentos": man.movimentos_da_fracao(f)[:5],
+             "detalhe": [{
+                 "ref": ref,
+                 "valor": valor,
+                 "descricao": man.descricoes.get(ref, "")}
+                 for ref, valor in man.em_aberto_por_fracao[f].items()]}
+            for f in db.fracoes_de(session["username"])
+        ]
+        if dados["minhas"]:
+            ativa = session.get("fracao_ativa")
+            dados["ativa"] = next(
+                (m for m in dados["minhas"] if m["fracao"] == ativa),
+                dados["minhas"][0]
+            )
+    return dados
 
 
 @app.route("/")
@@ -93,24 +108,22 @@ def inicio():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
-        db = Database(app.config["DB"])
-        try:
-            row = db.verificar_login(request.form["login"],
-                                     request.form["password"])
-            if row is None:
-                return render_template("login.html",
-                                       erro="Login ou "
-                                       "palavra-passe incorretos",
-                                       login=request.form["login"])
-            session.clear()
-            session["pessoa_id"] = row["id"]
-            session["username"] = row["username"]
-            session["nome_curto"] = row["nome_curto"]
-            session["initials"] = iniciais(row["nome_comp"])
-            session["papel"] = row["papel"]
-            return redirect(url_for("inicio"))
-        finally:
-            db.close()
+        db = get_db()
+
+        row = db.verificar_login(request.form["login"],
+                                 request.form["password"])
+        if row is None:
+            return render_template("login.html",
+                                   erro="Login ou "
+                                   "palavra-passe incorretos",
+                                   login=request.form["login"])
+        session.clear()
+        session["pessoa_id"] = row["id"]
+        session["username"] = row["username"]
+        session["nome_curto"] = row["nome_curto"]
+        session["initials"] = iniciais(row["nome_comp"])
+        session["papel"] = row["papel"]
+        return redirect(url_for("inicio"))
 
     return render_template("login.html")
 
@@ -119,58 +132,43 @@ def login():
 @login_obrigatorio
 @admin_obrigatorio
 def estado():
-    db = Database(app.config["DB"])
-    try:
-        man = Manager(app.config["FICHEIRO"], db)
-        return render_template("estado.html", estado=man.status())
-    finally:
-        db.close()
+    man = get_man()
+    return render_template("estado.html", estado=man.status())
 
 
 @app.route("/movimentos")
 @login_obrigatorio
 @admin_obrigatorio
 def movimentos():
-    db = Database(app.config["DB"])
-    try:
-        man = Manager(app.config["FICHEIRO"], db)
-        return render_template("movimentos.html", movimentos=man.movements)
-    finally:
-        db.close()
+    man = get_man()
+    return render_template("movimentos.html", movimentos=man.movements)
 
 
 @app.route("/minha-fracao")
 @login_obrigatorio
 def minha_fracao():
-    db = Database(app.config["DB"])
-    try:
-        man = Manager(app.config["FICHEIRO"], db)
-        fracoes = db.fracoes_de(session["username"])
-        detalhes = {}
-        dividas = {}
-        for f in fracoes:
-            detalhes[f] = man.em_aberto_por_fracao[f]
-            dividas[f] = sum(detalhes[f].values(), Decimal("0"))
-        return render_template("minha_fracao.html",
-                               detalhes=detalhes,
-                               fracoes=fracoes,
-                               dividas=dividas,
-                               caixa=man.caixa)
-    finally:
-        db.close()
+    db = get_db()
+    man = get_man()
+    fracoes = db.fracoes_de(session["username"])
+    detalhes = {}
+    dividas = {}
+    for f in fracoes:
+        detalhes[f] = man.em_aberto_por_fracao[f]
+        dividas[f] = sum(detalhes[f].values(), Decimal("0"))
+    return render_template("minha_fracao.html",
+                           detalhes=detalhes,
+                           fracoes=fracoes,
+                           dividas=dividas,
+                           caixa=man.caixa)
 
 
 @app.post("/fracao-ativa")
 @login_obrigatorio
 def mudar_fracao():
     fracao = request.form.get("fracao", "")
-    db = Database(app.config["DB"])
-    try:
-        if fracao not in db.fracoes_de(session["username"]):
-            abort(403)
-
-    finally:
-        db.close()
+    db = get_db()
+    if fracao not in db.fracoes_de(session["username"]):
+        abort(403)
 
     session["fracao_ativa"] = fracao
     return redirect(url_for("inicio"))

@@ -31,3 +31,11 @@ CREATE TABLE IF NOT EXISTS contas (
 					CHECK (papel IN ('condomino', 'admin')),
 	criada			TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS convites (
+    token_hash TEXT PRIMARY KEY,
+    pessoa_id INTEGER NOT NULL REFERENCES pessoas(id)
+    criado TEXT NOT NULL,
+    expira TEXT NOT NULL,
+    usado TEXT
+);
