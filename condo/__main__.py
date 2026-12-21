@@ -4,11 +4,17 @@ Todos os movimentos ficam em movimentos.csv. Os saldos são sempre
 recalculados a partir da lista de movimentos (nada é apagado).
 """
 import sys
+import os
+from dotenv import load_dotenv
 from .cli import build_parser
 from .manager import Manager
 from .errors import ManagerError
 from .db import Database
 from .vista import mostrar_movimentos, mostrar_status, mostrar_resumo
+from .correio import enviar, texto_convite
+
+load_dotenv()
+URL_SITE = os.environ.get("CONDO_URL", "http://127.0.0.1:5000")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -23,6 +29,35 @@ def main(argv: list[str] | None = None) -> int:
     db = None
     try:
         db = Database(args.db)
+
+        if args.cmd == "convidar":
+            row = db.exigir_pessoa(args.pessoa)
+            token = db.criar_convite(row["id"], args.dias)
+            link = f"{URL_SITE}/convite/{token}"
+            print(f"Convite para {row['nome_comp']} "
+                  f"(válido {args.dias} dias):")
+            print(link)
+
+            if args.enviar:
+                if not row["email"]:
+                    print(f"Erro: {args.pessoa} não tem email!",
+                          file=sys.stderr)
+                    return 0
+                try:
+                    assunto, corpo = texto_convite(row["nome_curto"],
+                                                   link, args.dias)
+                    enviar(row["email"], assunto, corpo)
+
+                except ManagerError as e:
+                    print(f"Warning: {e}", file=sys.stderr)
+                    print("O convite foi criado: envie o link acima à mão.",
+                          file=sys.stderr)
+
+                else:
+                    print(f"Email enviado para {row['email']}")
+
+            return 0
+
         man = Manager(args.ficheiro, db)
         if args.cmd == "status":
             mostrar_status(man.status())
@@ -49,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "quota":
             novos = man.criar_quota(args.mes, args.valor, data=args.data)
             mostrar_resumo(novos, man.status())
+
     except ManagerError as e:
         print(f"Erro: {e}", file=sys.stderr)
         return 1

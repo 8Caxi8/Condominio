@@ -2,6 +2,7 @@ from flask import (Flask, render_template,
                    request, session, redirect, url_for, abort, g)
 from pathlib import Path
 from decimal import Decimal
+from dotenv import load_dotenv
 from condo.db import Database
 from condo.manager import Manager, ManagerError
 import os
@@ -9,6 +10,7 @@ from functools import wraps
 import sys
 from datetime import date
 
+load_dotenv()
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun",
          "jul", "ago", "set", "out", "nov", "dez"]
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
@@ -103,6 +105,40 @@ def dados_comuns():
 @app.route("/")
 def inicio():
     return render_template("inicio.html")
+
+
+@app.route("/convite/<token>", methods=["GET", "POST"])
+def convite(token: str):
+    db = get_db()
+    dados = db.ler_convite(token)
+    if dados is None:
+        return render_template("convite_invalido.html"), 404
+
+    if request.method == "GET":
+        return render_template("convite.html", dados=dados)
+
+    login = request.form.get("login", "")
+    password = request.form.get("password", "")
+    if password != request.form.get("confirmacao", ""):
+        return render_template("convite.html",
+                               dados=dados,
+                               erro="As Palavras-passe não coincidem.",
+                               login=login)
+    try:
+        db.aceitar_convite(token, login, password)
+
+    except ManagerError as e:
+        return render_template("convite.html",
+                               dados=dados,
+                               erro=str(e),
+                               login=login)
+
+    return redirect(url_for("conta_criada"))
+
+
+@app.route("/conta-criada")
+def conta_criada():
+    return render_template("conta_criada.html")
 
 
 @app.route("/login", methods=["GET", "POST"])

@@ -41,13 +41,8 @@ class Manager:
             raise ManagerError(
                 f"não foi possível criar {self.mov_path}: {e}") from e
 
-    def _validar_pessoa(self, username: str) -> str:
-        row = self.db.pessoa(username)
-        if row is None:
-            validos = ", ".join(self.db.usernames()) or "nenhum"
-            raise ManagerError(f"pessoa '{username}' não existe. "
-                               f"Usernames válidos: {validos}")
-        return row["username"]
+    def validar_pessoa(self, username: str) -> str:
+        return self.db.exigir_pessoa(username)["username"]
 
     # ---------- leitura e escrita ----------
 
@@ -199,7 +194,7 @@ class Manager:
                            ) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
-        pessoa = self._validar_pessoa(pessoa)
+        pessoa = self.validar_pessoa(pessoa)
         self._validar_par_pessoa_fracao(pessoa, fracao)
         ref = self._proxima_ref("ADI")
         novos = [Movimento(self._validar_data(data),
@@ -252,7 +247,7 @@ class Manager:
                            ) -> list[Movimento]:
         self._validar_fracao(fracao)
         self._validar_valor(valor)
-        pessoa = self._validar_pessoa(recebido_por) if recebido_por else ""
+        pessoa = self.validar_pessoa(recebido_por) if recebido_por else ""
         if not any(m.ref == cob_ref and m.tipo == Tipo.COBRANCA
                    and m.fracao == fracao for m in self.movements):
             raise ManagerError(f"a fração {fracao} não tem a cobrança "
@@ -266,7 +261,7 @@ class Manager:
     def reembolsar(self, refs: list[str], pessoa: str, valor: Decimal,
                    data: str | None = None) -> list[Movimento]:
         self._validar_valor(valor)
-        pessoa = self._validar_pessoa(pessoa)
+        pessoa = self.validar_pessoa(pessoa)
 
         if not refs:
             raise ManagerError("indique pelo menos uma referência. \n"

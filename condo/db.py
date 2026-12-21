@@ -191,3 +191,11 @@ class Database:
             """
         )
         return {row["letra"]: row["andar"] for row in cur}
+
+    def exigir_pessoa(self, username: str) -> sqlite3.Row:
+        row = self.pessoa(username)
+        if row is None:
+            validos = ", ".join(self.usernames()) or "nenhum"
+            raise ManagerError(f"pessoa '{username}' não existe. "
+                               f"Usernames válidos: {validos}")
+        return row

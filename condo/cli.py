@@ -59,4 +59,11 @@ def build_parser() -> argparse.ArgumentParser:
     q.add_argument("mes", help="AAAA-MM")
     q.add_argument("--valor", type=_decimal, default=Decimal("20"))
 
+    cv = sub.add_parser("convidar", help="gera um link de "
+                        "convite para criar conta")
+    cv.add_argument("pessoa", help="username")
+    cv.add_argument("--dias", type=int, default=7)
+    cv.add_argument("--enviar", action="store_true",
+                    help="envia o convite por email à pessoa")
+
     return p
