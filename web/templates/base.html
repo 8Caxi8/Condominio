@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Condomínio N16{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <script src="{{ url_for('static', filename='senha.js') }}" defer></script>
 </head>
 <body>
   <div class="topo">
@@ -37,6 +38,7 @@
           <div id="menu-conta" class="painel menu-conta" popover>
             <p>Olá, {{ session.nome_curto }}!</p>
             <ul>
+              <li><a href="{{ url_for('conta') }}">A minha conta</a></li>
               <li>
                 <form method="post" action="{{ url_for('logout') }}">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -88,6 +90,11 @@
     {% endif %}
   </div>
   <main>
+    {% block avisos %}
+      {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <p class="aviso {{ categoria }}" role="status">{{ mensagem }}</p>
+      {% endfor %}
+    {% endblock %}
     {% block conteudo %}{% endblock %}
   </main>
 </body>

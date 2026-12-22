@@ -1,0 +1,22 @@
+{% macro campo(nome, rotulo, tipo="text", autocomplete=None, ajuda=None) %}
+  <div class="campo">
+    <input id="{{ nome }}" name="{{ nome }}" type="{{ tipo }}" placeholder=" " required
+           {%- if autocomplete %} autocomplete="{{ autocomplete }}"{% endif %}
+           {%- if ajuda %} aria-describedby="{{ nome }}-ajuda"{% endif %}
+           {{- kwargs | xmlattr }}>
+    <label for="{{ nome }}">{{ rotulo }}</label>
+    {% if tipo == "password" %}
+    <button type="button" class="ver-pass" aria-controls="{{ nome }}"
+            aria-pressed="false" aria-label="Mostrar palavra-passe" hidden>
+      <svg class="olho-aberto" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+      </svg>
+      <svg class="olho-fechado" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>
+        <path d="M3 3l18 18"/>
+      </svg>
+    </button>
+    {% endif %}
+  </div>
+  {% if ajuda %}<p id="{{ nome }}-ajuda" class="ajuda">{{ ajuda }}</p>{% endif %}
+{% endmacro %}

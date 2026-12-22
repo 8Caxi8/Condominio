@@ -1,29 +1,19 @@
 {% extends "base.html" %}
+{% from "_campos.html" import campo %}
 
 {% block titulo %}Login - Condomínio N16{% endblock %}
 
 {% block conteudo %}
-  <h2>Entrar</h2>
+<div class="cartao-simples centrado">
+  <h1>Entrar</h1>
   <form method="post">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {{ campo("login", "Utilizador ou email", autocomplete="username") }}
+    {{ campo("password", "Palavra-passe", "password", "current-password") }}
     {% if erro %}
-      <div>
-        <p role="alert">{{ erro }}</p>
-      </div>
+      <p role="alert">{{ erro }}</p>
     {% endif %}
-    <div>
-      <label for="login">Email ou Utilizador</label>
-      <input id="login" name="login" type="text"
-           autocomplete="username" required
-           value="{{ login or '' }}">
-    </div>
-    <div>
-      <label for="password">Palavra-passe</label>
-      <input id="password" name="password" type="password"
-           autocomplete="current-password" required>
-    </div>
-    <div>
-      <button type="submit">Entrar</button>
-    </div>
+    <button type="submit" class="botao-principal">Entrar</button>
   </form>
-{% endblock %}
+</div>
+  {% endblock %}

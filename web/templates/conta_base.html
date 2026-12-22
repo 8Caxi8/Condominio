@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block conteudo %}
+<h1>A minha conta</h1>
+<div class="conta">
+  <nav class="conta-menu" aria-label="Secções da conta">
+    <ul>
+      <li>
+        <a href="{{ url_for('conta_seguranca') }}"
+           {% if request.endpoint == 'conta_seguranca' %}aria-current="page"{% endif %}>
+          Segurança
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <section class="conta-seccao">
+    {% block seccao %}{% endblock %}
+  </section>
+</div>
+{% endblock %}

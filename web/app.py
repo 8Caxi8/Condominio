@@ -1,5 +1,5 @@
 from flask import (Flask, render_template,
-                   request, session, redirect, url_for, abort, g)
+                   request, session, redirect, url_for, abort, g, flash)
 from flask_wtf.csrf import CSRFProtect, CSRFError
 from pathlib import Path
 from decimal import Decimal
@@ -212,6 +212,39 @@ def mudar_fracao():
 
     session["fracao_ativa"] = fracao
     return redirect(url_for("inicio"))
+
+
+@app.route("/conta")
+@login_obrigatorio
+def conta():
+    return redirect(url_for("conta_seguranca"))
+
+
+@app.route("/conta/seguranca")
+@login_obrigatorio
+def conta_seguranca():
+    return render_template("conta_seguranca.html")
+
+
+@app.post("/conta/palavra-passe")
+@login_obrigatorio
+def alterar_palavra_passe():
+    atual = request.form.get("atual", "")
+    nova = request.form.get("nova", "")
+    confirmacao = request.form.get("confirmacao", "")
+
+    if nova != confirmacao:
+        flash("As palavras-passe novas não coincidem.", "erro")
+        return redirect(url_for("conta_seguranca"))
+
+    try:
+        get_db().alterar_password(session["pessoa_id"], atual, nova)
+    except ManagerError as e:
+        flash(str(e), "erro")
+    else:
+        flash("Palavra-passe alterada.", "sucesso")
+
+    return redirect(url_for("conta_seguranca"))
 
 
 @app.post("/logout")

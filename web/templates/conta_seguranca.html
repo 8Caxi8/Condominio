@@ -1,0 +1,25 @@
+{% extends "conta_base.html" %}
+{% from "_campos.html" import campo %}
+
+{% block titulo %}Segurança - Condomínio N16{% endblock %}
+
+{% block avisos %}{% endblock %}
+{% block conteudo %}
+<div class="cartao-simples">
+  <h2>Alterar palavra-passe</h2>
+  <form method="post" action="{{ url_for('alterar_palavra_passe') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {{ campo("atual", "Palavra-passe atual", "password", "current-password") }}
+      {{ campo("nova", "Nova palavra-passe", "password", "new-password",
+           ajuda="Use pelo menos 10 caracteres.", minlength=10) }}
+      {{ campo("confirmacao", "Confirmar palavra-passe", "password", "new-password",
+          minlength=10) }}
+      {% for categoria, mensagem in get_flashed_messages(with_categories=true) %}
+        <p class="aviso {{ categoria }}" role="status">{{ mensagem }}</p>
+      {% endfor %}
+    <div>
+      <button type="submit" class="botao-principal">Alterar palavra-passe</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
