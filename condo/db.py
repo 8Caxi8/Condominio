@@ -58,11 +58,15 @@ class Database:
         with self.con:
             self._inserir_conta(pessoa_id, login, password, papel)
 
-    @staticmethod
-    def _validar_conta(login: str, password: str) -> None:
+    def _validar_conta(self, login: str, password: str) -> None:
         if not re.fullmatch(r"[a-zA-Z0-9._-]{3,30}", login):
             raise ManagerError("O login deve ter 3 a 30 caracteres: "
                                "letras, números, '.' '_' ou '-'")
+
+        self._validar_password(password)
+
+    @staticmethod
+    def _validar_password(password: str) -> None:
         if len(password) < 10:
             raise ManagerError("A palavra-passe deve ter "
                                "pelo menos 10 caracteres")
@@ -101,11 +105,29 @@ class Database:
             return None
         return row
 
+    def alterar_password(self, pessoa_id: int, atual: str, nova: str) -> None:
+        row = self.con.execute(
+            "SELECT password_hash FROM contas WHERE pessoa_id = ?",
+            (pessoa_id,)
+        ).fetchone()
+
+        if (row is None or
+           not check_password_hash(row["password_hash"], atual)):
+            raise ManagerError("A palavra-passe atual está errada.")
+
+        self._validar_password(nova)
+
+        with self.con:
+            self.con.execute(
+                """
+                UPDATE contas SET password_hash = ? WHERE pessoa_id = ?
+                """, (generate_password_hash(nova), pessoa_id)
+            )
+
     def criar_convite(self, pessoa_id: int, dias: int = 7) -> str:
         row = self.con.execute(
-            """
-            SELECT 1 FROM contas WHERE pessoa_id = ?
-            """, (pessoa_id,)
+            "SELECT 1 FROM contas WHERE pessoa_id = ?",
+            (pessoa_id,)
         ).fetchone()
         if row is not None:
             raise ManagerError("Erro ao criar o convite para o "
