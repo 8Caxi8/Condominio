@@ -1,6 +1,6 @@
 from flask import (Flask, render_template,
                    request, session, redirect, url_for, abort, g)
-from flask_wtf.csrf import CSRFProtect
+from flask_wtf.csrf import CSRFProtect, CSRFError
 from pathlib import Path
 from decimal import Decimal
 from dotenv import load_dotenv
@@ -217,6 +217,38 @@ def mudar_fracao():
 def logout():
     session.clear()
     return redirect(url_for("inicio"))
+
+
+@app.errorhandler(403)
+def sem_permissao(e):
+    return render_template("erro.html",
+                           titulo="Acesso negado",
+                           mensagem="Não tens permissão para ver esta página."
+                           ), 403
+
+
+@app.errorhandler(404)
+def nao_encontrado(e):
+    return render_template("erro.html",
+                           titulo="Página não encontrada",
+                           mensagem="O endereço que abriste não existe."), 404
+
+
+@app.errorhandler(500)
+def erro_inesperado(e):
+    return render_template("erro.html",
+                           titulo="Erro inesperado",
+                           mensagem="Ocorreu um erro inesperado. "
+                           "Tenta novamente daqui a pouco."), 500
+
+
+@app.errorhandler(CSRFError)
+def csrf_invalido(e):
+    return render_template("erro.html",
+                           titulo="Sessão expirada",
+                           mensagem="O formulário expirou. Volta atrás, "
+                                    "recarrega a página e tenta outra vez."
+                           ), 400
 
 
 @app.template_filter("data_curta")
