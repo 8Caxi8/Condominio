@@ -30,6 +30,47 @@
   font-display: swap;
 }
 
+@media (max-width: 40rem) {
+  header {
+    flex-wrap: wrap;
+    padding: 0 1rem;
+  }
+
+  .marca {
+    padding: 0.75rem 0;
+  }
+
+  .menu {
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    border-top: 1px solid rgb(255 255 255 / 0.15);
+  }
+
+  .menu a {
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+
+  .faixa {
+    flex-wrap: wrap;
+    padding: 0.5rem 1rem;
+  }
+
+  main {
+    margin: 1rem auto;
+    padding: 0 1rem;
+  }
+
+  main section {
+    padding: 1.25rem;
+  }
+
+  .valor {
+    font-size: 2rem;
+  }
+}
+
 [role="alert"] {
   margin: 0 0 1rem;
   padding: 0.6rem 1rem;
@@ -223,6 +264,10 @@ header:has(.menu:hover) {
   inset: auto;
   top: 7.5rem;
   left: 2rem;
+}
+
+.tabela-scroll {
+  overflow-x: auto;
 }
 
 .faixa {
