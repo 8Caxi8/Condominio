@@ -11,7 +11,7 @@ from functools import wraps
 import sys
 from datetime import date
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 MESES = ["jan", "fev", "mar", "abr", "mai", "jun",
          "jul", "ago", "set", "out", "nov", "dez"]
 RAIZ = Path(__file__).resolve().parent.parent   # .../Condominio
@@ -20,6 +20,7 @@ app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
                                              RAIZ / "db" / "movimentos.csv"))
 app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = os.environ.get("CONDO_HTTPS") == "1"
 try:
     app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
 except KeyError:
