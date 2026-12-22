@@ -1,5 +1,6 @@
 from flask import (Flask, render_template,
                    request, session, redirect, url_for, abort, g)
+from flask_wtf.csrf import CSRFProtect
 from pathlib import Path
 from decimal import Decimal
 from dotenv import load_dotenv
@@ -18,11 +19,13 @@ app = Flask(__name__)
 app.config["FICHEIRO"] = Path(os.environ.get("CONDO_FICHEIRO",
                                              RAIZ / "db" / "movimentos.csv"))
 app.config["DB"] = Path(os.environ.get("CONDO_DB", RAIZ / "db" / "fracoes.db"))
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 try:
     app.config["SECRET_KEY"] = os.environ["CONDO_SECRET_KEY"]
 except KeyError:
     print("Faltou criar o segredo 'CONDO_SECRET_KEY'", file=sys.stderr)
     sys.exit(1)
+csrf = CSRFProtect(app)
 
 
 def iniciais(nome: str) -> str:

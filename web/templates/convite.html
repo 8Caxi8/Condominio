@@ -6,6 +6,7 @@
   <h2>Bem-vindo(a) {{ dados.nome_curto }}!</h2>
   <p>Escolhe um login e uma palavra-passe para a tua conta:</p>
   <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     {% if erro %}
       <div>
         <p role="alert">{{ erro }}</p>

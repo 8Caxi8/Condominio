@@ -39,6 +39,7 @@
             <ul>
               <li>
                 <form method="post" action="{{ url_for('logout') }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button type="submit">Sair</button>
                 </form>
               </li>
@@ -59,6 +60,7 @@
           </button>
           <div id="lista-fracoes" class="painel lista-fracoes" popover>
             <form method="post" action="{{ url_for('mudar_fracao') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
               <ul>
                 {% for o in minhas %}
                   <li>

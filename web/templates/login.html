@@ -5,24 +5,25 @@
 {% block conteudo %}
   <h2>Entrar</h2>
   <form method="post">
-  {% if erro %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if erro %}
+      <div>
+        <p role="alert">{{ erro }}</p>
+      </div>
+    {% endif %}
     <div>
-      <p role="alert">{{ erro }}</p>
+      <label for="login">Email ou Utilizador</label>
+      <input id="login" name="login" type="text"
+           autocomplete="username" required
+           value="{{ login or '' }}">
     </div>
-  {% endif %}
-  <div>
-    <label for="login">Email ou Utilizador</label>
-    <input id="login" name="login" type="text"
-         autocomplete="username" required
-         value="{{ login or '' }}">
-  </div>
-  <div>
-    <label for="password">Palavra-passe</label>
-    <input id="password" name="password" type="password"
-         autocomplete="current-password" required>
-  </div>
-  <div>
-    <button type="submit">Entrar</button>
-  </div>
+    <div>
+      <label for="password">Palavra-passe</label>
+      <input id="password" name="password" type="password"
+           autocomplete="current-password" required>
+    </div>
+    <div>
+      <button type="submit">Entrar</button>
+    </div>
   </form>
 {% endblock %}
