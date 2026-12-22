@@ -39,6 +39,17 @@ class Database:
         )
         return [linha["username"] for linha in cur]
 
+    def ler_conta(self, pessoa_id: int) -> sqlite3.Row | None:
+        cur = self.con.execute(
+            """
+            SELECT p.username, p.nome_curto, c.papel
+            FROM contas AS c JOIN pessoas AS p ON p.id = c.pessoa_id
+            WHERE c.pessoa_id = ?
+            """, (pessoa_id,)
+        )
+
+        return cur.fetchone()
+
     def fracoes_de(self, username: str) -> list[str]:
         cur = self.con.execute(
             """

@@ -68,6 +68,20 @@ def get_man() -> Manager:
     return g.man
 
 
+@app.before_request
+def confirmar_sessao():
+    pessoa_id = session.get("pessoa_id")
+    if pessoa_id is None:
+        return
+
+    row = get_db().ler_conta(pessoa_id)
+    if row is None or row["username"] != session.get("username"):
+        session.clear()
+        return
+
+    session["papel"] = row["papel"]
+    session["nome_curto"] = row["nome_curto"]
+
 @app.teardown_appcontext
 def fechar_db(exc: BaseException | None) -> None:
     db = g.pop("db", None)

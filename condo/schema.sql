@@ -11,14 +11,17 @@ CREATE TABLE IF NOT EXISTS pessoas (
 	username    TEXT NOT NULL UNIQUE COLLATE NOCASE,
 	nif         TEXT UNIQUE,
 	telefone    TEXT,
+    tratamento  TEXT CHECK (tratamento IN ('m', 'f', 'o')),
+    morada      TEXT,
+    mostrar_tel INTEGER NOT NULL DEFAULT 0 CHECK (mostrar_tel IN (0, 1)),
 	email       TEXT UNIQUE COLLATE NOCASE
 );
 
 CREATE TABLE IF NOT EXISTS pessoa_fracao (
 	pessoa_id   INTEGER NOT NULL REFERENCES pessoas(id),
 	fracao      TEXT    NOT NULL REFERENCES fracoes(letra),
-	papel       TEXT    NOT NULL DEFAULT 'proprietario'
-	            CHECK (papel IN ('proprietario', 'usufrutuario', 'inquilino')),
+	relacao     TEXT    NOT NULL DEFAULT 'proprietario'
+	            CHECK (relacao IN ('proprietario', 'usufrutuario', 'inquilino')),
     desde       TEXT,
 	PRIMARY KEY (pessoa_id, fracao)
 );
@@ -33,9 +36,18 @@ CREATE TABLE IF NOT EXISTS contas (
 );
 
 CREATE TABLE IF NOT EXISTS convites (
-    token_hash TEXT PRIMARY KEY,
-    pessoa_id INTEGER NOT NULL REFERENCES pessoas(id),
-    criado TEXT NOT NULL,
-    expira TEXT NOT NULL,
-    usado TEXT
+    token_hash  TEXT PRIMARY KEY,
+    pessoa_id   INTEGER NOT NULL REFERENCES pessoas(id),
+    criado      TEXT NOT NULL,
+    expira      TEXT NOT NULL,
+    usado       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS consentimentos (
+    id          INTEGER PRIMARY KEY,
+    pessoa_id   INTEGER NOT NULL REFERENCES pessoas(id),
+    tipo        TEXT NOT NULL
+                CHECK (tipo IN ('convocatoria_email', 'avisos_email')),
+    aceite      INTEGER NOT NULL CHECK (aceite IN (0, 1)),
+    data        TEXT NOT NULL
 );
